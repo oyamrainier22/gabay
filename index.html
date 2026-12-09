@@ -76,9 +76,6 @@
     .mobile-bottom-nav {
       display: none;
     }
-    .trans-language-btn {
-      min-height: 44px;
-    }
     .emergency-mobile-label {
       display: none;
     }
@@ -535,30 +532,22 @@
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
         <!-- Direction Bar + Swap Button -->
         <div class="flex items-center justify-between gap-2 bg-slate-50 p-2 rounded-2xl border border-slate-200">
-          <div id="lang-from" class="flex-1 text-center font-bold text-xs sm:text-sm text-slate-800 py-1.5">
-            🇵🇭 Tagalog
-          </div>
+          <select id="lang-from" aria-label="Source language"
+            class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-2 py-2.5 text-center text-xs sm:text-sm font-bold text-slate-800">
+            <option value="tl">🇵🇭 Tagalog</option>
+            <option value="en">🇺🇸 English</option>
+            <option value="ar">🇰🇼 Kuwaiti Arabic</option>
+          </select>
           <button id="btn-swap-lang"
             class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition active:scale-95 shrink-0">
             ⇄ Swap
           </button>
-          <div id="lang-to" class="flex-1 text-center font-bold text-xs sm:text-sm text-emerald-700 py-1.5">
-            🇰🇼 Kuwaiti Arabic
-          </div>
-        </div>
-
-        <div class="flex flex-col items-center gap-1.5">
-          <span class="text-xs font-semibold text-slate-500">Pumili ng wika</span>
-          <div class="inline-flex gap-1 rounded-xl bg-slate-100 p-1" role="group" aria-label="Choose Tagalog or English">
-            <button type="button" data-trans-language="tl" aria-pressed="true"
-              class="trans-language-btn min-h-11 px-4 rounded-lg bg-white text-emerald-700 shadow-sm text-sm font-bold transition">
-              🇵🇭 Tagalog
-            </button>
-            <button type="button" data-trans-language="en" aria-pressed="false"
-              class="trans-language-btn min-h-11 px-4 rounded-lg text-slate-600 text-sm font-bold transition">
-              🇺🇸 English
-            </button>
-          </div>
+          <select id="lang-to" aria-label="Target language"
+            class="min-w-0 flex-1 rounded-xl border border-emerald-200 bg-white px-2 py-2.5 text-center text-xs sm:text-sm font-bold text-emerald-700">
+            <option value="tl">🇵🇭 Tagalog</option>
+            <option value="en">🇺🇸 English</option>
+            <option value="ar" selected>🇰🇼 Kuwaiti Arabic</option>
+          </select>
         </div>
 
         <!-- Two Panels: Input & Output -->
@@ -1169,53 +1158,53 @@
     // =========================================================================
     const PHRASES = [
       // Greetings
-      { cat: 'greetings', tl: 'Kamusta ka?', ar: 'شلونج؟ / شلونك؟', ph: 'Shlo-nich? / Shlo-nak?', note: '"Shlo-nich" kung babae ang kausap; "Shlo-nak" kung lalaki.', keys: 'kumusta hello how are you shlonak shlonich' },
-      { cat: 'greetings', tl: 'Magandang umaga', ar: 'صباح الخير', ph: 'Sa-bah al-khair', note: 'Sagot kapag binati ka: "Sabah an-noor".', keys: 'good morning sabah' },
-      { cat: 'greetings', tl: 'Magandang gabi / hapon', ar: 'مساء الخير', ph: 'Ma-saa al-khair', note: 'Ginagamit mula hapon hanggang gabi.', keys: 'good evening afternoon masaa' },
-      { cat: 'greetings', tl: 'Mabuti naman, salamat sa Diyos', ar: 'زين الحمد لله', ph: 'Zain, Al-ham-du-lil-lah', note: 'Karaniwang sagot kapag tinanong ka ng "Shlonich?".', keys: 'fine good im fine zain alhamdulillah' },
-      { cat: 'greetings', tl: 'Maraming salamat', ar: 'مشكور / مشكورة وايد', ph: 'Mash-koor / Mash-koo-ra wa-yed', note: '"Mashkoor" sa lalaki, "Mashkoora" sa babae. "Shukran" ay puwede rin.', keys: 'thank you thanks salamat shukran mashkoor' },
-      { cat: 'greetings', tl: 'Pasensya na / Paumanhin', ar: 'آسفة / السموحه', ph: 'Aas-fa / As-sa-moo-ha', note: 'Magalang na paraan ng paghingi ng paumanhin.', keys: 'sorry excuse me pasensya asfa' },
-      { cat: 'greetings', tl: 'Walang anuman', ar: 'عفواً / العفو', ph: 'Af-wan / Al-a-fu', note: 'Sagot kapag nagpasalamat sa iyo.', keys: 'welcome walang anuman afwan' },
-      { cat: 'greetings', tl: 'Paalam / Ingat ka', ar: 'مع السلامة', ph: 'Ma-as sa-laa-ma', note: 'Magalang na paalam bago umalis.', keys: 'goodbye bye paalam salama' },
+      { cat: 'greetings', tl: 'Kamusta ka?', en: 'How are you?', ar: 'شلونج؟ / شلونك؟', ph: 'Shlo-nich? / Shlo-nak?', note: '"Shlo-nich" kung babae ang kausap; "Shlo-nak" kung lalaki.', keys: 'kumusta hello how are you shlonak shlonich' },
+      { cat: 'greetings', tl: 'Magandang umaga', en: 'Good morning.', ar: 'صباح الخير', ph: 'Sa-bah al-khair', note: 'Sagot kapag binati ka: "Sabah an-noor".', keys: 'good morning sabah' },
+      { cat: 'greetings', tl: 'Magandang gabi / hapon', en: 'Good evening / afternoon.', ar: 'مساء الخير', ph: 'Ma-saa al-khair', note: 'Ginagamit mula hapon hanggang gabi.', keys: 'good evening afternoon masaa' },
+      { cat: 'greetings', tl: 'Mabuti naman, salamat sa Diyos', en: "I'm fine, thank God.", ar: 'زين الحمد لله', ph: 'Zain, Al-ham-du-lil-lah', note: 'Karaniwang sagot kapag tinanong ka ng "Shlonich?".', keys: 'fine good im fine zain alhamdulillah' },
+      { cat: 'greetings', tl: 'Maraming salamat', en: 'Thank you very much.', ar: 'مشكور / مشكورة وايد', ph: 'Mash-koor / Mash-koo-ra wa-yed', note: '"Mashkoor" sa lalaki, "Mashkoora" sa babae. "Shukran" ay puwede rin.', keys: 'thank you thanks salamat shukran mashkoor' },
+      { cat: 'greetings', tl: 'Pasensya na / Paumanhin', en: "I'm sorry / Excuse me.", ar: 'آسفة / السموحه', ph: 'Aas-fa / As-sa-moo-ha', note: 'Magalang na paraan ng paghingi ng paumanhin.', keys: 'sorry excuse me pasensya asfa' },
+      { cat: 'greetings', tl: 'Walang anuman', en: "You're welcome.", ar: 'عفواً / العفو', ph: 'Af-wan / Al-a-fu', note: 'Sagot kapag nagpasalamat sa iyo.', keys: 'welcome walang anuman afwan' },
+      { cat: 'greetings', tl: 'Paalam / Ingat ka', en: 'Goodbye / Take care.', ar: 'مع السلامة', ph: 'Ma-as sa-laa-ma', note: 'Magalang na paalam bago umalis.', keys: 'goodbye bye paalam salama' },
 
       // Taxi & Directions
-      { cat: 'taxi', tl: 'Magkano papunta dito?', ar: 'بكم تروح اهني؟', ph: 'Bi-cham ti-rooh ih-nee?', note: 'Ipakita ang address o mapa habang nagtatanong sa driver.', keys: 'how much taxi papunta bicham' },
-      { cat: 'taxi', tl: 'Dalhin mo ako sa Salmiya', ar: 'ودني السالمية لو سمحت', ph: 'Wad-nee as-Sal-mi-ya law sa-maht', note: 'Puwedeng palitan ang "Salmiya" ng ibang lugar.', keys: 'take me salmiya wadnee' },
-      { cat: 'taxi', tl: 'Dito na lang, para po!', ar: 'وقف اهني لو سمحت', ph: 'Wag-gif ih-nee law sa-maht', note: 'Sabihin sa driver kapag malapit ka na sa bababaan.', keys: 'stop here para po waggif' },
-      { cat: 'taxi', tl: 'Dumiretso lang', ar: 'سيدة', ph: 'See-da', note: 'Napakagamit na salita sa Kuwait! Ibig sabihin ay diretso.', keys: 'straight diretso sida seeda' },
-      { cat: 'taxi', tl: 'Kumanan / Kumaliwa', ar: 'يمين / يسار', ph: 'Ya-meen / Ya-saar', note: '"Yameen" = kanan; "Yasaar" = kaliwa.', keys: 'right left kanan kaliwa yameen yasaar' },
-      { cat: 'taxi', tl: 'Saan ang banyo (CR)?', ar: 'وين الحمام؟', ph: 'Wain al-ham-mam?', note: '"Wain" ang ibig sabihin ng "Saan?".', keys: 'where bathroom toilet cr banyo wain hammam' },
-      { cat: 'taxi', tl: 'Malayo pa ba?', ar: 'بعيد ولا قريب؟', ph: 'Bi-eed wal-la ga-reeb?', note: '"Bieed" = malayo; "Gareeb" = malapit.', keys: 'far near malayo malapit bieed gareeb' },
+      { cat: 'taxi', tl: 'Magkano papunta dito?', en: 'How much to get there?', ar: 'بكم تروح اهني؟', ph: 'Bi-cham ti-rooh ih-nee?', note: 'Ipakita ang address o mapa habang nagtatanong sa driver.', keys: 'how much taxi papunta bicham' },
+      { cat: 'taxi', tl: 'Dalhin mo ako sa Salmiya', en: 'Please take me to Salmiya.', ar: 'ودني السالمية لو سمحت', ph: 'Wad-nee as-Sal-mi-ya law sa-maht', note: 'Puwedeng palitan ang "Salmiya" ng ibang lugar.', keys: 'take me salmiya wadnee' },
+      { cat: 'taxi', tl: 'Dito na lang, para po!', en: 'Please stop here.', ar: 'وقف اهني لو سمحت', ph: 'Wag-gif ih-nee law sa-maht', note: 'Sabihin sa driver kapag malapit ka na sa bababaan.', keys: 'stop here para po waggif' },
+      { cat: 'taxi', tl: 'Dumiretso lang', en: 'Go straight.', ar: 'سيدة', ph: 'See-da', note: 'Napakagamit na salita sa Kuwait! Ibig sabihin ay diretso.', keys: 'straight diretso sida seeda' },
+      { cat: 'taxi', tl: 'Kumanan / Kumaliwa', en: 'Turn right / left.', ar: 'يمين / يسار', ph: 'Ya-meen / Ya-saar', note: '"Yameen" = kanan; "Yasaar" = kaliwa.', keys: 'right left kanan kaliwa yameen yasaar' },
+      { cat: 'taxi', tl: 'Saan ang banyo (CR)?', en: 'Where is the bathroom?', ar: 'وين الحمام؟', ph: 'Wain al-ham-mam?', note: '"Wain" ang ibig sabihin ng "Saan?".', keys: 'where bathroom toilet cr banyo wain hammam' },
+      { cat: 'taxi', tl: 'Malayo pa ba?', en: 'Is it far?', ar: 'بعيد ولا قريب؟', ph: 'Bi-eed wal-la ga-reeb?', note: '"Bieed" = malayo; "Gareeb" = malapit.', keys: 'far near malayo malapit bieed gareeb' },
 
       // Shopping & Tawad
-      { cat: 'shopping', tl: 'Magkano ito?', ar: 'بكم هذا؟', ph: 'Bi-cham haa-dha?', note: 'Gamitin sa souk o grocery habang itinuturo ang item.', keys: 'how much price magkano bicham hadha' },
-      { cat: 'shopping', tl: 'Ang mahal naman! May tawad ba?', ar: 'وايد غالي! فيه خصم؟', ph: 'Wa-yed ghaa-lee! Fee kha-sim?', note: 'Subukan ito sa Souq Al-Mubarakiya at Salmiya Souq!', keys: 'expensive discount tawad mahal ghali khasim' },
-      { cat: 'shopping', tl: 'Gusto ko ito', ar: 'أبي هذا', ph: 'A-bee haa-dha', note: '"Abee" = gusto ko (Kuwaiti dialect).', keys: 'want this gusto ko abee' },
-      { cat: 'shopping', tl: 'Ayaw ko / Hindi na, salamat', ar: 'ما أبي، مشكور', ph: 'Maa a-bee, mash-koor', note: 'Magalang na pagtanggi kapag may nag-aalok.', keys: 'no thanks ayaw ko maa abee' },
-      { cat: 'shopping', tl: 'Puwede ba K-NET / card?', ar: 'فيه كي نت؟', ph: 'Fee K-NET?', note: 'Halos lahat ng tindahan sa Kuwait ay tumatanggap ng K-NET.', keys: 'card knet bayad payment' },
-      { cat: 'shopping', tl: 'Resibo po, pakisuyo', ar: 'الفاتورة لو سمحت', ph: 'Al-faa-too-ra law sa-maht', note: 'Gamitin sa tindahan o restaurant.', keys: 'receipt bill resibo fatoora' },
+      { cat: 'shopping', tl: 'Magkano ito?', en: 'How much is this?', ar: 'بكم هذا؟', ph: 'Bi-cham haa-dha?', note: 'Gamitin sa souk o grocery habang itinuturo ang item.', keys: 'how much price magkano bicham hadha' },
+      { cat: 'shopping', tl: 'Ang mahal naman! May tawad ba?', en: 'That is very expensive! Can you lower the price?', ar: 'وايد غالي! فيه خصم؟', ph: 'Wa-yed ghaa-lee! Fee kha-sim?', note: 'Subukan ito sa Souq Al-Mubarakiya at Salmiya Souq!', keys: 'expensive discount tawad mahal ghali khasim' },
+      { cat: 'shopping', tl: 'Gusto ko ito', en: 'I want this.', ar: 'أبي هذا', ph: 'A-bee haa-dha', note: '"Abee" = gusto ko (Kuwaiti dialect).', keys: 'want this gusto ko abee' },
+      { cat: 'shopping', tl: 'Ayaw ko / Hindi na, salamat', en: 'No, thank you.', ar: 'ما أبي، مشكور', ph: 'Maa a-bee, mash-koor', note: 'Magalang na pagtanggi kapag may nag-aalok.', keys: 'no thanks ayaw ko maa abee' },
+      { cat: 'shopping', tl: 'Puwede ba K-NET / card?', en: 'Can I pay by K-NET or card?', ar: 'فيه كي نت؟', ph: 'Fee K-NET?', note: 'Halos lahat ng tindahan sa Kuwait ay tumatanggap ng K-NET.', keys: 'card knet bayad payment' },
+      { cat: 'shopping', tl: 'Resibo po, pakisuyo', en: 'A receipt, please.', ar: 'الفاتورة لو سمحت', ph: 'Al-faa-too-ra law sa-maht', note: 'Gamitin sa tindahan o restaurant.', keys: 'receipt bill resibo fatoora' },
 
       // Food & Ordering
-      { cat: 'food', tl: 'Tubig po, pakisuyo', ar: 'ماي لو سمحت', ph: 'Maay law sa-maht', note: 'Sa Kuwait, "Maay" ang karaniwang tawag sa tubig.', keys: 'water tubig maay' },
-      { cat: 'food', tl: 'Gutom na ako', ar: 'أنا يوعانة', ph: 'A-na yoo-aa-na', note: 'Sabihin "Yoo-aa-na" (babae) o "Yoo-aan" (lalaki).', keys: 'hungry gutom yooana' },
-      { cat: 'food', tl: 'Ang sarap nito!', ar: 'وايد لذيذ!', ph: 'Wa-yed la-dheedh!', note: 'Matutuwa ang nagluto o host kapag sinabi mo ito.', keys: 'delicious masarap sarap ladheedh' },
-      { cat: 'food', tl: 'Walang maanghang (hindi spicy)', ar: 'بدون فلفل', ph: 'Bi-doon fil-fil', note: 'Sabihin ito kung hindi mahilig sa maanghang si Nanay.', keys: 'no spicy walang anghang maanghang filfil' },
-      { cat: 'food', tl: 'Take-out / Ibalot po', ar: 'سفري لو سمحت', ph: 'Sa-fa-ree law sa-maht', note: '"Safaree" ang gamit sa Kuwait para sa take-out.', keys: 'takeout take out balot safaree' },
-      { cat: 'food', tl: 'Isang Karak tea at Shawarma', ar: 'واحد كرك وواحد شاورما', ph: 'Waa-hed ka-rak wa waa-hed sha-war-ma', note: 'Pinakasikat at sulit na meryenda sa Kuwait.', keys: 'order karak tea shawarma' },
+      { cat: 'food', tl: 'Tubig po, pakisuyo', en: 'Water, please.', ar: 'ماي لو سمحت', ph: 'Maay law sa-maht', note: 'Sa Kuwait, "Maay" ang karaniwang tawag sa tubig.', keys: 'water tubig maay' },
+      { cat: 'food', tl: 'Gutom na ako', en: "I'm hungry.", ar: 'أنا يوعانة', ph: 'A-na yoo-aa-na', note: 'Sabihin "Yoo-aa-na" (babae) o "Yoo-aan" (lalaki).', keys: 'hungry gutom yooana' },
+      { cat: 'food', tl: 'Ang sarap nito!', en: 'This is delicious!', ar: 'وايد لذيذ!', ph: 'Wa-yed la-dheedh!', note: 'Matutuwa ang nagluto o host kapag sinabi mo ito.', keys: 'delicious masarap sarap ladheedh' },
+      { cat: 'food', tl: 'Walang maanghang (hindi spicy)', en: 'Not spicy, please.', ar: 'بدون فلفل', ph: 'Bi-doon fil-fil', note: 'Sabihin ito kung hindi mahilig sa maanghang si Nanay.', keys: 'no spicy walang anghang maanghang filfil' },
+      { cat: 'food', tl: 'Take-out / Ibalot po', en: 'Takeout, please.', ar: 'سفري لو سمحت', ph: 'Sa-fa-ree law sa-maht', note: '"Safaree" ang gamit sa Kuwait para sa take-out.', keys: 'takeout take out balot safaree' },
+      { cat: 'food', tl: 'Isang Karak tea at Shawarma', en: 'One karak tea and one shawarma, please.', ar: 'واحد كرك وواحد شاورما', ph: 'Waa-hed ka-rak wa waa-hed sha-war-ma', note: 'Pinakasikat at sulit na meryenda sa Kuwait.', keys: 'order karak tea shawarma' },
 
       // Work & Home
-      { cat: 'work', tl: 'Sandali lang po', ar: 'شوية بس / لحظة', ph: 'Shway-ya bas / Lah-dha', note: 'Ginagamit kapag may ginagawa ka pa saglit.', keys: 'wait moment sandali shwayya lahdha' },
-      { cat: 'work', tl: 'Tapos na po ako', ar: 'خلاص خلصت', ph: 'Kha-laas, khal-last', note: 'Malinaw na paalam na tapos na ang trabaho.', keys: 'finished done tapos khalaas' },
-      { cat: 'work', tl: 'Hindi ko po naintindihan', ar: 'ما فهمت', ph: 'Maa fa-hamt', note: 'Humingi ng paliwanag nang mahinahon: "Shway-ya shway-ya" (dahan-dahan).', keys: 'dont understand hindi maintindihan maa fahamt' },
-      { cat: 'work', tl: 'Puwede po ba akong magpahinga?', ar: 'ممكن أرتاح شوية؟', ph: 'Mum-kin ar-taah shway-ya?', note: 'Magalang na paalam kapag pagod na.', keys: 'rest pahinga pagod artaah' },
-      { cat: 'work', tl: 'Ano po ang kailangan ninyo?', ar: 'شنو تبين؟ / شنو تبي؟', ph: 'Shi-noo ta-been? / ta-bee?', note: '"Tabeen" para kay Madam; "Tabee" para kay Sir.', keys: 'what do you need kailangan shinoo' },
+      { cat: 'work', tl: 'Sandali lang po', en: 'Just a moment, please.', ar: 'شوية بس / لحظة', ph: 'Shway-ya bas / Lah-dha', note: 'Ginagamit kapag may ginagawa ka pa saglit.', keys: 'wait moment sandali shwayya lahdha' },
+      { cat: 'work', tl: 'Tapos na po ako', en: "I'm finished.", ar: 'خلاص خلصت', ph: 'Kha-laas, khal-last', note: 'Malinaw na paalam na tapos na ang trabaho.', keys: 'finished done tapos khalaas' },
+      { cat: 'work', tl: 'Hindi ko po naintindihan', en: "I don't understand.", ar: 'ما فهمت', ph: 'Maa fa-hamt', note: 'Humingi ng paliwanag nang mahinahon: "Shway-ya shway-ya" (dahan-dahan).', keys: 'dont understand hindi maintindihan maa fahamt' },
+      { cat: 'work', tl: 'Puwede po ba akong magpahinga?', en: 'May I rest for a little while?', ar: 'ممكن أرتاح شوية؟', ph: 'Mum-kin ar-taah shway-ya?', note: 'Magalang na paalam kapag pagod na.', keys: 'rest pahinga pagod artaah' },
+      { cat: 'work', tl: 'Ano po ang kailangan ninyo?', en: 'What do you need?', ar: 'شنو تبين؟ / شنو تبي؟', ph: 'Shi-noo ta-been? / ta-bee?', note: '"Tabeen" para kay Madam; "Tabee" para kay Sir.', keys: 'what do you need kailangan shinoo' },
 
       // Emergency & Doctor
-      { cat: 'emergency', tl: 'Tulungan niyo po ako!', ar: 'ساعدوني لو سمحتوا!', ph: 'Saa-i-doo-nee law sa-mah-too!', note: 'Tumawag din sa 112 (Kuwait Emergency) kung kinakailangan.', keys: 'help tulong tulungan saaidoonee' },
-      { cat: 'emergency', tl: 'Masama ang pakiramdam ko', ar: 'أنا تعبانة', ph: 'A-na ta-baa-na', note: 'Sabihin ito sa amo o doktor kapag nahihilo o may sakit.', keys: 'sick masama pakiramdam sakit tabaana' },
-      { cat: 'emergency', tl: 'Masakit ang ulo / tiyan ko', ar: 'راسي يعورني / بطني يعورني', ph: 'Raa-see y-aw-wir-nee / Bat-nee y-aw-wir-nee', note: '"Raasee" = ulo; "Batnee" = tiyan.', keys: 'headache stomach ache sakit ulo tiyan raasee batnee' },
-      { cat: 'emergency', tl: 'Kailangan ko ng doktor / ospital', ar: 'أبي دكتور / مستشفى', ph: 'A-bee dok-toor / mus-tash-fa', note: '"Mustashfa" = ospital; "Saydaliya" = botika (pharmacy).', keys: 'doctor hospital pharmacy doktor ospital mustashfa' },
-      { cat: 'emergency', tl: 'Naliligaw ako, puwede magtanong?', ar: 'أنا ضايعة، ممكن مساعدة؟', ph: 'A-na dhaa-i-aa, mum-kin mu-saa-a-da?', note: 'Humingi ng tulong sa security guard o mall staff.', keys: 'lost naliligaw tulong dhaaiaa' }
+      { cat: 'emergency', tl: 'Tulungan niyo po ako!', en: 'Please help me!', ar: 'ساعدوني لو سمحتوا!', ph: 'Saa-i-doo-nee law sa-mah-too!', note: 'Tumawag din sa 112 (Kuwait Emergency) kung kinakailangan.', keys: 'help tulong tulungan saaidoonee' },
+      { cat: 'emergency', tl: 'Masama ang pakiramdam ko', en: "I don't feel well.", ar: 'أنا تعبانة', ph: 'A-na ta-baa-na', note: 'Sabihin ito sa amo o doktor kapag nahihilo o may sakit.', keys: 'sick masama pakiramdam sakit tabaana' },
+      { cat: 'emergency', tl: 'Masakit ang ulo / tiyan ko', en: 'My head / stomach hurts.', ar: 'راسي يعورني / بطني يعورني', ph: 'Raa-see y-aw-wir-nee / Bat-nee y-aw-wir-nee', note: '"Raasee" = ulo; "Batnee" = tiyan.', keys: 'headache stomach ache sakit ulo tiyan raasee batnee' },
+      { cat: 'emergency', tl: 'Kailangan ko ng doktor / ospital', en: 'I need a doctor / hospital.', ar: 'أبي دكتور / مستشفى', ph: 'A-bee dok-toor / mus-tash-fa', note: '"Mustashfa" = ospital; "Saydaliya" = botika (pharmacy).', keys: 'doctor hospital pharmacy doktor ospital mustashfa' },
+      { cat: 'emergency', tl: 'Naliligaw ako, puwede magtanong?', en: "I'm lost. Can you help me?", ar: 'أنا ضايعة، ممكن مساعدة؟', ph: 'A-na dhaa-i-aa, mum-kin mu-saa-a-da?', note: 'Humingi ng tulong sa security guard o mall staff.', keys: 'lost naliligaw tulong dhaaiaa' }
     ];
 
     // =========================================================================
@@ -1242,8 +1231,8 @@
       rateUpdatedAt: null,
       activeMenuRestId: null,
       menuCart: {},
-      transLanguage: 'tl',
-      transDir: 'forward',
+      transSource: 'tl',
+      transTarget: 'ar',
       lastSpeechText: 'شلونج؟',
       lastSpeechLang: 'ar-KW',
       lastCopyText: 'شلونج؟ / شلونك؟ (Shlo-nich? / Shlo-nak?)'
@@ -2511,9 +2500,7 @@
     }
 
     function getTranslationPair() {
-      const sourceLanguage = state.transDir === 'forward' ? state.transLanguage : 'ar';
-      const targetLanguage = state.transDir === 'forward' ? 'ar' : state.transLanguage;
-      return { sourceLanguage, targetLanguage };
+      return { sourceLanguage: state.transSource, targetLanguage: state.transTarget };
     }
 
     function getLanguageLabel(language) {
@@ -2528,56 +2515,59 @@
       const noteEl = document.getElementById('res-note');
       const badgeEl = document.getElementById('res-badge');
       const subEl = document.getElementById('res-sub');
+      const { sourceLanguage, targetLanguage } = getTranslationPair();
+      const sourcePhrase = sourceLanguage === 'tl'
+        ? phrase.tl
+        : sourceLanguage === 'en' ? phrase.en : phrase.ar;
+      const result = targetLanguage === 'ar'
+        ? phrase.ar
+        : targetLanguage === 'en' ? phrase.en : phrase.tl;
 
-      if (state.transDir === 'forward') {
-        badgeEl.textContent = 'Kuwaiti Dialect (Khaleeji)';
-        subEl.textContent = `Tagalog: "${phrase.tl}"`;
-        mainEl.setAttribute('dir', 'rtl');
-        mainEl.textContent = phrase.ar;
-        phEl.textContent = phrase.ph;
-        noteEl.textContent = `💡 ${phrase.note}`;
-        state.lastSpeechText = phrase.ar.split('/')[0].trim();
-        state.lastSpeechLang = 'ar-KW';
-        state.lastCopyText = `${phrase.ar} (${phrase.ph}) — ${phrase.tl}`;
-      } else {
-        badgeEl.textContent = 'Tagalog Translation';
-        subEl.textContent = `Kuwaiti: "${phrase.ph}"`;
-        mainEl.setAttribute('dir', 'ltr');
-        mainEl.textContent = phrase.tl;
-        phEl.textContent = `${phrase.ar} • (${phrase.ph})`;
-        noteEl.textContent = `💡 ${phrase.note}`;
-        state.lastSpeechText = phrase.tl;
-        state.lastSpeechLang = 'fil-PH';
-        state.lastCopyText = `${phrase.tl} (${phrase.ar} / ${phrase.ph})`;
-      }
+      badgeEl.textContent = targetLanguage === 'ar'
+        ? 'Kuwaiti Dialect (Khaleeji)'
+        : `${targetLanguage === 'en' ? 'English' : 'Tagalog'} Phrasebook`;
+      subEl.textContent = `${getLanguageLabel(sourceLanguage).replace(/^[^ ]+ /, '')}: "${sourcePhrase}"`;
+      mainEl.setAttribute('dir', targetLanguage === 'ar' ? 'rtl' : 'ltr');
+      mainEl.textContent = result;
+      phEl.textContent = targetLanguage === 'ar' ? phrase.ph : '';
+      noteEl.textContent = targetLanguage === 'ar'
+        ? `💡 ${phrase.note}`
+        : targetLanguage === 'en'
+          ? '💡 English phrasebook translation.'
+          : '💡 Salin mula sa phrasebook.';
+      state.lastSpeechText = targetLanguage === 'ar' ? phrase.ar.split('/')[0].trim() : result;
+      state.lastSpeechLang = targetLanguage === 'ar'
+        ? 'ar-KW'
+        : targetLanguage === 'en' ? 'en-US' : 'fil-PH';
+      state.lastCopyText = `${result} — ${sourcePhrase}`;
     }
 
     async function runTranslation() {
       const raw = (document.getElementById('trans-input').value || '').trim();
+      const { sourceLanguage, targetLanguage } = getTranslationPair();
       if (!raw) {
-        showToast(state.transLanguage === 'en'
+        showToast(sourceLanguage === 'en' || targetLanguage === 'en'
           ? 'Enter a word or phrase to translate.'
           : 'Mag-type muna ng salita o pumili sa phrasebook sa ibaba.');
         return;
       }
 
-      if (state.transLanguage === 'tl') {
-        const q = raw.toLowerCase();
-        const localMatch = PHRASES.find(p =>
-          p.tl.toLowerCase().includes(q) ||
-          q.includes(p.tl.toLowerCase()) ||
-          p.ph.toLowerCase().includes(q) ||
-          p.ar.includes(raw) ||
-          p.keys.split(' ').some(k => k.length >= 3 && q.includes(k))
-        );
+      const q = raw.toLowerCase();
+      const localMatch = PHRASES.find(p => {
+        const sourcePhrase = sourceLanguage === 'tl'
+          ? p.tl
+          : sourceLanguage === 'en' ? p.en : p.ar;
+        return sourcePhrase.toLowerCase().includes(q) ||
+          q.includes(sourcePhrase.toLowerCase()) ||
+          (sourceLanguage === 'ar' && p.ph.toLowerCase().includes(q)) ||
+          p.keys.split(' ').some(k => k.length >= 3 && q.includes(k));
+      });
 
-        if (localMatch) {
-          displayPhraseResult(localMatch);
-          return;
-        }
+      if (localMatch) {
+        displayPhraseResult(localMatch);
+        return;
       }
 
-      const { sourceLanguage, targetLanguage } = getTranslationPair();
       const mainEl = document.getElementById('res-main');
       const phEl = document.getElementById('res-phonetic');
       const noteEl = document.getElementById('res-note');
@@ -2592,6 +2582,7 @@
       noteEl.textContent = '💡 Paki-check ang salin para sa mahahalagang usapan.';
       state.lastSpeechText = '';
       state.lastCopyText = '';
+      let noTranslationFound = false;
 
       try {
         const pair = `${sourceLanguage}|${targetLanguage}`;
@@ -2601,7 +2592,10 @@
           ? data.responseData.translatedText
           : '';
 
-        if (!translated) throw new Error('Empty translation');
+        if (!translated) {
+          noTranslationFound = true;
+          throw new Error('Empty translation');
+        }
 
         if (targetLanguage === 'ar') {
           badgeEl.textContent = 'Arabic Translation';
@@ -2622,14 +2616,15 @@
         }
         state.lastCopyText = translated;
       } catch (e) {
-        badgeEl.textContent = 'Translator unavailable';
-        mainEl.textContent = state.transLanguage === 'en'
-          ? 'Unable to reach the online translator.'
-          : 'Hindi maabot ang online translator.';
+        const englishMode = sourceLanguage === 'en' || targetLanguage === 'en';
+        badgeEl.textContent = noTranslationFound ? 'No translation found' : 'Translator unavailable';
+        mainEl.textContent = noTranslationFound
+          ? englishMode ? 'Try rephrasing the sentence or choose a phrasebook entry.' : 'Walang nahanap na salin. Subukang baguhin ang pangungusap.'
+          : englishMode ? 'Unable to reach the online translator.' : 'Hindi maabot ang online translator.';
         phEl.textContent = '';
-        noteEl.textContent = state.transLanguage === 'en'
-          ? '💡 Try again when you have an internet connection.'
-          : '💡 Subukang muli kapag may internet, o gamitin ang Filipino phrasebook.';
+        noteEl.textContent = noTranslationFound
+          ? englishMode ? '💡 Try a shorter or different phrase.' : '💡 Subukan ang mas maikli o ibang pangungusap.'
+          : englishMode ? '💡 Try again when you have an internet connection.' : '💡 Subukang muli kapag may internet, o gamitin ang Filipino phrasebook.';
       }
     }
 
@@ -2671,10 +2666,15 @@
       const { sourceLanguage, targetLanguage } = getTranslationPair();
       const sourceName = getLanguageLabel(sourceLanguage);
       const targetName = getLanguageLabel(targetLanguage);
-      const languageToggle = document.querySelectorAll('[data-trans-language]');
 
-      fromEl.textContent = sourceName;
-      toEl.textContent = targetName;
+      fromEl.value = sourceLanguage;
+      toEl.value = targetLanguage;
+      Array.from(fromEl.options).forEach(option => {
+        option.disabled = option.value === targetLanguage;
+      });
+      Array.from(toEl.options).forEach(option => {
+        option.disabled = option.value === sourceLanguage;
+      });
       labelEl.textContent = `${sourceName.replace(/^[^ ]+ /, '')} → ${targetName.replace(/^[^ ]+ /, '')}`;
       inp.dir = sourceLanguage === 'ar' ? 'rtl' : 'ltr';
       inp.lang = sourceLanguage === 'ar' ? 'ar' : sourceLanguage;
@@ -2684,27 +2684,7 @@
           ? 'Example: How much is this? / How are you? / Where is the bathroom?'
           : 'مثال: بكم هذا؟ / شلونك؟ / وين الحمام؟';
 
-      languageToggle.forEach(button => {
-        const selected = button.dataset.transLanguage === state.transLanguage;
-        button.setAttribute('aria-pressed', String(selected));
-        button.className = selected
-          ? 'trans-language-btn min-h-11 px-4 rounded-lg bg-white text-emerald-700 shadow-sm text-sm font-bold transition'
-          : 'trans-language-btn min-h-11 px-4 rounded-lg text-slate-600 text-sm font-bold transition';
-      });
-
-      if (state.transLanguage === 'tl') {
-        displayPhraseResult(PHRASES[0]);
-      } else {
-        document.getElementById('res-badge').textContent = 'English ↔ Kuwaiti Arabic';
-        document.getElementById('res-sub').textContent = 'Type a sentence to translate.';
-        document.getElementById('res-main').setAttribute('dir', 'ltr');
-        document.getElementById('res-main').textContent = 'Your translation will appear here.';
-        document.getElementById('res-phonetic').textContent = '';
-        document.getElementById('res-note').textContent = '💡 English translations use the online translator.';
-        state.lastSpeechText = '';
-        state.lastSpeechLang = 'en-US';
-        state.lastCopyText = '';
-      }
+      displayPhraseResult(PHRASES[0]);
     }
 
     // =========================================================================
@@ -2930,14 +2910,16 @@
 
       // Translator Controls
       document.getElementById('btn-swap-lang').addEventListener('click', () => {
-        state.transDir = state.transDir === 'forward' ? 'reverse' : 'forward';
+        [state.transSource, state.transTarget] = [state.transTarget, state.transSource];
         updateTranslatorDirUI();
       });
-      document.querySelectorAll('[data-trans-language]').forEach(button => {
-        button.addEventListener('click', () => {
-          state.transLanguage = button.dataset.transLanguage;
-          updateTranslatorDirUI();
-        });
+      document.getElementById('lang-from').addEventListener('change', e => {
+        state.transSource = e.target.value;
+        updateTranslatorDirUI();
+      });
+      document.getElementById('lang-to').addEventListener('change', e => {
+        state.transTarget = e.target.value;
+        updateTranslatorDirUI();
       });
       document.getElementById('btn-translate').addEventListener('click', runTranslation);
       document.getElementById('trans-input').addEventListener('keydown', e => {
@@ -2984,8 +2966,8 @@
         if (row) {
           const p = PHRASES[Number(row.dataset.phraseIdx)];
           if (p) {
-            state.transLanguage = 'tl';
-            state.transDir = 'forward';
+            state.transSource = 'tl';
+            state.transTarget = 'ar';
             updateTranslatorDirUI();
             document.getElementById('trans-input').value = p.tl;
             displayPhraseResult(p);
