@@ -76,6 +76,9 @@
     .mobile-bottom-nav {
       display: none;
     }
+    .trans-language-btn {
+      min-height: 44px;
+    }
     .emergency-mobile-label {
       display: none;
     }
@@ -525,7 +528,7 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 3: TAGALOG <-> KUWAITI ARABIC TRANSLATOR                        -->
+    <!-- TAB 3: TAGALOG / ENGLISH <-> KUWAITI ARABIC TRANSLATOR             -->
     <!-- =================================================================== -->
     <section id="tab-translator" class="hidden space-y-6" role="tabpanel" aria-labelledby="tab-translator">
       <!-- Bidirectional Translator Card -->
@@ -541,6 +544,20 @@
           </button>
           <div id="lang-to" class="flex-1 text-center font-bold text-xs sm:text-sm text-emerald-700 py-1.5">
             🇰🇼 Kuwaiti Arabic
+          </div>
+        </div>
+
+        <div class="flex flex-col items-center gap-1.5">
+          <span class="text-xs font-semibold text-slate-500">Pumili ng wika</span>
+          <div class="inline-flex gap-1 rounded-xl bg-slate-100 p-1" role="group" aria-label="Choose Tagalog or English">
+            <button type="button" data-trans-language="tl" aria-pressed="true"
+              class="trans-language-btn min-h-11 px-4 rounded-lg bg-white text-emerald-700 shadow-sm text-sm font-bold transition">
+              🇵🇭 Tagalog
+            </button>
+            <button type="button" data-trans-language="en" aria-pressed="false"
+              class="trans-language-btn min-h-11 px-4 rounded-lg text-slate-600 text-sm font-bold transition">
+              🇺🇸 English
+            </button>
           </div>
         </div>
 
@@ -584,7 +601,7 @@
                 شلونج؟ / شلونك؟
               </div>
 
-              <!-- Easy Filipino Phonetic Guide -->
+              <!-- Pronunciation hint or translation guidance -->
               <div id="res-phonetic" class="text-base sm:text-lg font-bold text-emerald-700">
                 Shlo-nich? / Shlo-nak?
               </div>
@@ -617,7 +634,7 @@
         <div>
           <h2 class="text-lg font-extrabold text-slate-900">One-Tap Kuwaiti Phrasebook</h2>
           <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Pindutin ang parirala para isalin agad, o ang 🔊 para iparinig nang malakas.
+            Filipino phrasebook ito. Pumili ng parirala para gamitin ang Tagalog–Arabic translator, o pindutin ang 🔊 para marinig ang bigkas.
           </p>
         </div>
 
@@ -1225,7 +1242,8 @@
       rateUpdatedAt: null,
       activeMenuRestId: null,
       menuCart: {},
-      transDir: 'tl-ar', // 'tl-ar' or 'ar-tl'
+      transLanguage: 'tl',
+      transDir: 'forward',
       lastSpeechText: 'شلونج؟',
       lastSpeechLang: 'ar-KW',
       lastCopyText: 'شلونج؟ / شلونك؟ (Shlo-nich? / Shlo-nak?)'
@@ -2492,6 +2510,18 @@
       }
     }
 
+    function getTranslationPair() {
+      const sourceLanguage = state.transDir === 'forward' ? state.transLanguage : 'ar';
+      const targetLanguage = state.transDir === 'forward' ? 'ar' : state.transLanguage;
+      return { sourceLanguage, targetLanguage };
+    }
+
+    function getLanguageLabel(language) {
+      if (language === 'tl') return '🇵🇭 Tagalog';
+      if (language === 'en') return '🇺🇸 English';
+      return '🇰🇼 Kuwaiti Arabic';
+    }
+
     function displayPhraseResult(phrase) {
       const mainEl = document.getElementById('res-main');
       const phEl = document.getElementById('res-phonetic');
@@ -2499,7 +2529,7 @@
       const badgeEl = document.getElementById('res-badge');
       const subEl = document.getElementById('res-sub');
 
-      if (state.transDir === 'tl-ar') {
+      if (state.transDir === 'forward') {
         badgeEl.textContent = 'Kuwaiti Dialect (Khaleeji)';
         subEl.textContent = `Tagalog: "${phrase.tl}"`;
         mainEl.setAttribute('dir', 'rtl');
@@ -2525,37 +2555,46 @@
     async function runTranslation() {
       const raw = (document.getElementById('trans-input').value || '').trim();
       if (!raw) {
-        showToast('Mag-type muna ng salita o pumili sa phrasebook sa ibaba.');
+        showToast(state.transLanguage === 'en'
+          ? 'Enter a word or phrase to translate.'
+          : 'Mag-type muna ng salita o pumili sa phrasebook sa ibaba.');
         return;
       }
 
-      const q = raw.toLowerCase();
-      // 1. Check local Kuwaiti Khaleeji dialect dictionary first (exact or keyword match)
-      const localMatch = PHRASES.find(p =>
-        p.tl.toLowerCase().includes(q) ||
-        q.includes(p.tl.toLowerCase()) ||
-        p.ph.toLowerCase().includes(q) ||
-        p.ar.includes(raw) ||
-        p.keys.split(' ').some(k => k.length >= 3 && q.includes(k))
-      );
+      if (state.transLanguage === 'tl') {
+        const q = raw.toLowerCase();
+        const localMatch = PHRASES.find(p =>
+          p.tl.toLowerCase().includes(q) ||
+          q.includes(p.tl.toLowerCase()) ||
+          p.ph.toLowerCase().includes(q) ||
+          p.ar.includes(raw) ||
+          p.keys.split(' ').some(k => k.length >= 3 && q.includes(k))
+        );
 
-      if (localMatch) {
-        displayPhraseResult(localMatch);
-        return;
+        if (localMatch) {
+          displayPhraseResult(localMatch);
+          return;
+        }
       }
 
-      // 2. Fallback to free MyMemory live translation API for any custom sentence
+      const { sourceLanguage, targetLanguage } = getTranslationPair();
       const mainEl = document.getElementById('res-main');
       const phEl = document.getElementById('res-phonetic');
       const noteEl = document.getElementById('res-note');
       const badgeEl = document.getElementById('res-badge');
       const subEl = document.getElementById('res-sub');
 
-      mainEl.textContent = 'Isinasalin...';
+      mainEl.setAttribute('dir', targetLanguage === 'ar' ? 'rtl' : 'ltr');
+      mainEl.textContent = 'Translating...';
       phEl.textContent = '';
+      badgeEl.textContent = 'Translation';
+      subEl.textContent = `${getLanguageLabel(sourceLanguage)} → ${getLanguageLabel(targetLanguage)}`;
+      noteEl.textContent = '💡 Paki-check ang salin para sa mahahalagang usapan.';
+      state.lastSpeechText = '';
+      state.lastCopyText = '';
 
       try {
-        const pair = state.transDir === 'tl-ar' ? 'tl|ar' : 'ar|tl';
+        const pair = `${sourceLanguage}|${targetLanguage}`;
         const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(raw)}&langpair=${pair}`);
         const data = await res.json();
         const translated = data && data.responseData && data.responseData.translatedText
@@ -2564,32 +2603,33 @@
 
         if (!translated) throw new Error('Empty translation');
 
-        if (state.transDir === 'tl-ar') {
-          badgeEl.textContent = 'Live Arabic Translation';
-          subEl.textContent = `Input: "${raw}"`;
+        if (targetLanguage === 'ar') {
+          badgeEl.textContent = 'Arabic Translation';
           mainEl.setAttribute('dir', 'rtl');
           mainEl.textContent = translated;
-          phEl.textContent = 'Pindutin ang 🔊 Listen para marinig ang bigkas';
-          noteEl.textContent = '💡 Naiintindihan ito ng lahat sa Kuwait (Modern Standard Arabic).';
+          phEl.textContent = 'Pindutin ang 🔊 Listen para marinig ang bigkas.';
+          noteEl.textContent = '💡 Awtomatikong salin ito at maaaring hindi eksaktong Kuwaiti dialect.';
           state.lastSpeechText = translated;
           state.lastSpeechLang = 'ar-KW';
         } else {
-          badgeEl.textContent = 'Live Tagalog Translation';
-          subEl.textContent = `Input: "${raw}"`;
+          badgeEl.textContent = `${targetLanguage === 'en' ? 'English' : 'Tagalog'} Translation`;
           mainEl.setAttribute('dir', 'ltr');
           mainEl.textContent = translated;
-          phEl.textContent = 'Isinalin mula sa Arabic patungong Tagalog';
-          noteEl.textContent = '💡 Puwede ring i-tap ang mga parirala sa Phrasebook sa ibaba para sa Kuwaiti dialect.';
+          phEl.textContent = '';
+          noteEl.textContent = '💡 Awtomatikong salin ito; pakitingnan kung tama ang kahulugan.';
           state.lastSpeechText = translated;
-          state.lastSpeechLang = 'fil-PH';
+          state.lastSpeechLang = targetLanguage === 'en' ? 'en-US' : 'fil-PH';
         }
         state.lastCopyText = translated;
       } catch (e) {
-        badgeEl.textContent = 'Offline Phrasebook Mode';
-        mainEl.setAttribute('dir', 'ltr');
-        mainEl.textContent = 'Hindi maabot ang online translator.';
-        phEl.textContent = 'Gamitin ang One-Tap Phrasebook sa ibaba (gumagana kahit offline).';
-        noteEl.textContent = '💡 Pindutin ang anumang parirala sa ibaba para sa tamang bigkas sa Kuwaiti Arabic.';
+        badgeEl.textContent = 'Translator unavailable';
+        mainEl.textContent = state.transLanguage === 'en'
+          ? 'Unable to reach the online translator.'
+          : 'Hindi maabot ang online translator.';
+        phEl.textContent = '';
+        noteEl.textContent = state.transLanguage === 'en'
+          ? '💡 Try again when you have an internet connection.'
+          : '💡 Subukang muli kapag may internet, o gamitin ang Filipino phrasebook.';
       }
     }
 
@@ -2628,19 +2668,43 @@
       const toEl = document.getElementById('lang-to');
       const labelEl = document.getElementById('input-label');
       const inp = document.getElementById('trans-input');
+      const { sourceLanguage, targetLanguage } = getTranslationPair();
+      const sourceName = getLanguageLabel(sourceLanguage);
+      const targetName = getLanguageLabel(targetLanguage);
+      const languageToggle = document.querySelectorAll('[data-trans-language]');
 
-      if (state.transDir === 'tl-ar') {
-        fromEl.textContent = '🇵🇭 Tagalog';
-        toEl.textContent = '🇰🇼 Kuwaiti Arabic';
-        labelEl.textContent = 'Tagalog → Kuwaiti Arabic';
-        inp.placeholder = 'Halimbawa: Magkano ito? / Kamusta ka? / Saan ang banyo? / Gutom na ako...';
+      fromEl.textContent = sourceName;
+      toEl.textContent = targetName;
+      labelEl.textContent = `${sourceName.replace(/^[^ ]+ /, '')} → ${targetName.replace(/^[^ ]+ /, '')}`;
+      inp.dir = sourceLanguage === 'ar' ? 'rtl' : 'ltr';
+      inp.lang = sourceLanguage === 'ar' ? 'ar' : sourceLanguage;
+      inp.placeholder = sourceLanguage === 'tl'
+        ? 'Halimbawa: Magkano ito? / Kamusta ka? / Saan ang banyo?'
+        : sourceLanguage === 'en'
+          ? 'Example: How much is this? / How are you? / Where is the bathroom?'
+          : 'مثال: بكم هذا؟ / شلونك؟ / وين الحمام؟';
+
+      languageToggle.forEach(button => {
+        const selected = button.dataset.transLanguage === state.transLanguage;
+        button.setAttribute('aria-pressed', String(selected));
+        button.className = selected
+          ? 'trans-language-btn min-h-11 px-4 rounded-lg bg-white text-emerald-700 shadow-sm text-sm font-bold transition'
+          : 'trans-language-btn min-h-11 px-4 rounded-lg text-slate-600 text-sm font-bold transition';
+      });
+
+      if (state.transLanguage === 'tl') {
+        displayPhraseResult(PHRASES[0]);
       } else {
-        fromEl.textContent = '🇰🇼 Kuwaiti Arabic';
-        toEl.textContent = '🇵🇭 Tagalog';
-        labelEl.textContent = 'Kuwaiti Arabic → Tagalog';
-        inp.placeholder = 'Halimbawa: Shlonich / Bicham hadha / Wain al-hammam / شلونك ...';
+        document.getElementById('res-badge').textContent = 'English ↔ Kuwaiti Arabic';
+        document.getElementById('res-sub').textContent = 'Type a sentence to translate.';
+        document.getElementById('res-main').setAttribute('dir', 'ltr');
+        document.getElementById('res-main').textContent = 'Your translation will appear here.';
+        document.getElementById('res-phonetic').textContent = '';
+        document.getElementById('res-note').textContent = '💡 English translations use the online translator.';
+        state.lastSpeechText = '';
+        state.lastSpeechLang = 'en-US';
+        state.lastCopyText = '';
       }
-      displayPhraseResult(PHRASES[0]);
     }
 
     // =========================================================================
@@ -2866,8 +2930,14 @@
 
       // Translator Controls
       document.getElementById('btn-swap-lang').addEventListener('click', () => {
-        state.transDir = state.transDir === 'tl-ar' ? 'ar-tl' : 'tl-ar';
+        state.transDir = state.transDir === 'forward' ? 'reverse' : 'forward';
         updateTranslatorDirUI();
+      });
+      document.querySelectorAll('[data-trans-language]').forEach(button => {
+        button.addEventListener('click', () => {
+          state.transLanguage = button.dataset.transLanguage;
+          updateTranslatorDirUI();
+        });
       });
       document.getElementById('btn-translate').addEventListener('click', runTranslation);
       document.getElementById('trans-input').addEventListener('keydown', e => {
@@ -2914,7 +2984,10 @@
         if (row) {
           const p = PHRASES[Number(row.dataset.phraseIdx)];
           if (p) {
-            document.getElementById('trans-input').value = state.transDir === 'tl-ar' ? p.tl : p.ph;
+            state.transLanguage = 'tl';
+            state.transDir = 'forward';
+            updateTranslatorDirUI();
+            document.getElementById('trans-input').value = p.tl;
             displayPhraseResult(p);
             document.getElementById('tab-translator').scrollIntoView({ behavior: 'smooth', block: 'start' });
           }
