@@ -306,7 +306,7 @@
       <!-- Full-Width Interactive OpenFreeMap Map Card -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-2.5 space-y-2.5">
         <div id="map-wrapper" class="map-shell border border-slate-200">
-          <!-- Isolated srcdoc iframe avoids blob: protocol cross-origin checks in MapLibre GL JS -->
+          <!-- Same-origin blob iframe keeps MapLibre workers on the deployed site origin -->
           <iframe id="kuwait-map-frame" title="Interactive Kuwait Map" class="w-full h-full border-0 block"></iframe>
 
           <!-- Floating OpenFreeMap Style Switcher Pill (Top-Left) -->
@@ -1858,7 +1858,9 @@
     function initMap() {
       const iframe = document.getElementById('kuwait-map-frame');
       if (!iframe) return;
-      iframe.srcdoc = buildMapIframeHtml();
+      const mapUrl = URL.createObjectURL(new Blob([buildMapIframeHtml()], { type: 'text/html' }));
+      iframe.addEventListener('load', () => URL.revokeObjectURL(mapUrl), { once: true });
+      iframe.src = mapUrl;
 
       window.addEventListener('message', ev => {
         const msg = ev.data;
