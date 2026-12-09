@@ -1,0 +1,2959 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Gabay para sa mga Pinoy sa Kuwait: mga pasyalan, pagkain, translator, ruta, at emergency hotline." />
+  <meta name="theme-color" content="#059669" />
+  <title>Gabay</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🇰🇼</text></svg>" />
+
+  <!-- Compiled Tailwind CSS for production -->
+  <link rel="stylesheet" href="./tailwind.css" />
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-mono-clock {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Map Container Wrapper */
+    .map-shell {
+      position: relative;
+      width: 100%;
+      height: 390px;
+      border-radius: 1rem;
+      overflow: hidden;
+      background-color: #e2e8f0;
+    }
+
+    @media (min-width: 768px) {
+      .map-shell {
+        height: 440px;
+      }
+    }
+
+    /* Highlighted Card Ring */
+    .card-active {
+      border-color: #059669 !important;
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16), 0 8px 20px rgba(15, 23, 42, 0.06) !important;
+    }
+
+    /* Smooth Card Photo Hover */
+    .card-photo {
+      transition: transform 0.35s ease, opacity 0.3s ease;
+    }
+    article:hover .card-photo {
+      transform: scale(1.03);
+    }
+
+    /* Hide Horizontal Scrollbars on Pill Bars */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    :focus-visible {
+      outline: 3px solid rgba(5, 150, 105, 0.42);
+      outline-offset: 2px;
+    }
+
+    .mobile-bottom-nav {
+      display: none;
+    }
+    .emergency-mobile-label {
+      display: none;
+    }
+    #nearby-places {
+      scroll-margin-top: 10rem;
+    }
+
+    @media (max-width: 639px) {
+      body {
+        padding-bottom: 78px;
+      }
+      .map-shell {
+        height: 280px;
+      }
+      .mobile-bottom-nav {
+        display: grid;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 40;
+        grid-template-columns: repeat(3, 1fr);
+        background: rgba(255, 255, 255, 0.97);
+        border-top: 1px solid #e2e8f0;
+        box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.08);
+        backdrop-filter: blur(12px);
+        padding: 0.45rem 0.75rem calc(0.45rem + env(safe-area-inset-bottom));
+      }
+      .mobile-tab,
+      .place-filter-btn,
+      .btn-focus-map,
+      .btn-get-directions,
+      .btn-open-menu,
+      #btn-gps,
+      #btn-open-emergency {
+        min-height: 44px;
+      }
+      .place-card .commute-hint,
+      .restaurant-card .commute-hint,
+      .restaurant-card p {
+        font-size: 0.875rem;
+        line-height: 1.4;
+      }
+      .favorite-place-btn,
+      .favorite-rest-btn {
+        min-width: 44px;
+        min-height: 44px;
+      }
+      .map-style-switcher {
+        display: none;
+      }
+      #place-search,
+      #restaurant-search {
+        min-height: 48px;
+        font-size: 16px;
+      }
+      .emergency-label {
+        display: none;
+      }
+      .emergency-mobile-label {
+        display: inline;
+      }
+    }
+
+    @media (max-width: 479px) {
+      .header-subtitle {
+        display: none;
+      }
+      .header-clock {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+      }
+      .header-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-14">
+
+  <!-- ===================================================================== -->
+  <!-- COMPACT STICKY HEADER                                                 -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Title & Subtitle -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-lg shadow-sm shrink-0">
+          🇰🇼
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight tracking-tight">
+            Gabay
+          </h1>
+          <p class="header-subtitle text-[11px] sm:text-xs font-medium text-slate-500">
+            Kuwait guide • Places, Food &amp; Translator
+          </p>
+        </div>
+      </div>
+
+      <!-- Live Mini Kuwait vs Manila Time Pill + Exchange Rate + Emergency Button -->
+      <div class="header-actions flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <div class="header-clock flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-xs">
+          <div class="flex items-center gap-1">
+            <span class="font-semibold text-slate-500">KW</span>
+            <span id="clock-kw" class="font-mono-clock font-bold text-slate-900">--:--</span>
+          </div>
+          <span class="text-slate-300">|</span>
+          <div class="flex items-center gap-1">
+            <span class="font-semibold text-slate-500">PH</span>
+            <span id="clock-ph" class="font-mono-clock font-bold text-emerald-700">--:--</span>
+          </div>
+        </div>
+
+        <div id="header-rate-pill" title="Live Kuwaiti Dinar to Philippine Peso rate"
+          class="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold font-mono-clock">
+          <span>💱</span>
+          <span id="header-rate-text">1 KWD ≈ ₱206</span>
+        </div>
+        <div id="network-status" role="status" aria-live="polite"
+          class="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-xs font-bold">
+          <span id="network-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="network-text">Online</span>
+        </div>
+
+        <button id="btn-open-emergency"
+          aria-label="Emergency and MWO help" aria-haspopup="dialog" aria-controls="emergency-modal"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs sm:text-sm transition active:scale-95">
+          <span>🆘</span>
+          <span class="emergency-label">Emergency / MWO</span>
+          <span class="emergency-mobile-label">Tulong / MWO</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Clear 3-Tab Navigation Bar -->
+    <div class="max-w-5xl mx-auto px-4 pb-3">
+      <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-100 border border-slate-200/80" role="tablist" aria-label="Main sections">
+        <button data-tab="places"
+          role="tab" aria-selected="true" aria-controls="tab-places"
+          class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-700 shadow-sm transition flex items-center justify-center gap-1.5">
+          <span>📍</span>
+          <span class="truncate">Places &amp; Map</span>
+        </button>
+        <button data-tab="food"
+          role="tab" aria-selected="false" aria-controls="tab-food"
+          class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5">
+          <span>🍽️</span>
+          <span class="truncate">Foods &amp; Dining</span>
+        </button>
+        <button data-tab="translator"
+          role="tab" aria-selected="false" aria-controls="tab-translator"
+          class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5">
+          <span>🗣️</span>
+          <span class="truncate">Translator</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- In-App Toast Notification (No alert() or prompt()) -->
+  <div id="toast"
+    class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-xl max-w-[92vw] text-center">
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile main navigation">
+    <button type="button" data-mobile-tab="places" class="mobile-tab flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-bold text-emerald-700" aria-label="Places and map">
+      <span class="text-lg">📍</span><span>Pasyalan</span>
+    </button>
+    <button type="button" data-mobile-tab="food" class="mobile-tab flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-bold text-slate-500" aria-label="Foods and dining">
+      <span class="text-lg">🍽️</span><span>Pagkain</span>
+    </button>
+    <button type="button" data-mobile-tab="translator" class="mobile-tab flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-bold text-slate-500" aria-label="Translator">
+      <span class="text-lg">🗣️</span><span>Translator</span>
+    </button>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT                                                          -->
+  <!-- ===================================================================== -->
+  <main class="max-w-5xl mx-auto px-4 pt-5">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: PLACES TO VISIT & IN-APP DIRECTIONS MAP                      -->
+    <!-- =================================================================== -->
+    <section id="tab-places" class="space-y-5" role="tabpanel" aria-labelledby="tab-places">
+      <!-- Auto-Detected User Location & Starting Point Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-sky-50 border border-sky-200 text-sky-600 flex items-center justify-center text-base shrink-0">
+            📍
+          </span>
+          <div class="min-w-0">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Lokasyon mo
+            </div>
+            <div id="user-loc-status" class="text-xs sm:text-sm font-bold text-slate-900 truncate">
+              Kinukuha ang lokasyon...
+            </div>
+            <div class="text-xs text-slate-500">Aayusin ang mga pasyalan ayon sa layo.</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="start-point-select" aria-label="Piliin ang panimulang lugar sa Kuwait"
+            class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:border-emerald-600">
+            <option value="gps">📡 Kasalukuyang lokasyon</option>
+            <option value="salmiya">📍 Salmiya Center</option>
+            <option value="kuwait_city">📍 Kuwait City Center</option>
+            <option value="hawally">📍 Hawally</option>
+            <option value="farwaniya">📍 Farwaniya</option>
+            <option value="al_rai">📍 Al Rai (Near Avenues)</option>
+          </select>
+
+          <button id="btn-gps"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition active:scale-95 shrink-0">
+            <span>🧭</span>
+            <span id="gps-label">Gamitin ang lokasyon ko</span>
+          </button>
+        </div>
+        <a href="#nearby-places" class="w-full text-center text-sm font-bold text-emerald-700 hover:text-emerald-800 py-1">
+          Tingnan ang mga malapit na pasyalan ↓
+        </a>
+      </div>
+
+      <!-- Full-Width Interactive OpenFreeMap Map Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-2.5 space-y-2.5">
+        <div id="map-wrapper" class="map-shell border border-slate-200">
+          <!-- Isolated srcdoc iframe avoids blob: protocol cross-origin checks in MapLibre GL JS -->
+          <iframe id="kuwait-map-frame" title="Interactive Kuwait Map" class="w-full h-full border-0 block"></iframe>
+
+          <!-- Floating OpenFreeMap Style Switcher Pill (Top-Left) -->
+          <div class="map-style-switcher absolute top-3 left-3 z-10 flex items-center bg-white/95 backdrop-blur-sm p-1 rounded-xl shadow-md border border-slate-200 text-xs font-bold">
+            <button data-style="liberty" class="map-style-btn px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white transition">
+              Liberty
+            </button>
+            <button data-style="bright" class="map-style-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">
+              Bright
+            </button>
+            <button data-style="positron" class="map-style-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">
+              Positron
+            </button>
+          </div>
+
+          <!-- Pin & Route Line Legend (Bottom-Left) -->
+          <div class="absolute bottom-3 left-3 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-sm shadow-md border border-slate-200 text-[11px] font-semibold text-slate-700">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span> Ikaw (Start)
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Pasyalan
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-600"></span> Kainan
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-4 h-1 rounded-full bg-emerald-500"></span> Ruta (Line)
+            </span>
+          </div>
+        </div>
+
+        <!-- Built-in Turn-by-Turn Directions Panel (Shown when a route is active) -->
+        <div id="directions-panel" class="hidden rounded-xl bg-slate-50 border border-emerald-200 p-3.5 sm:p-4 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                <span>🧭</span>
+                <span>Step-by-Step Directions (Gabay sa Daan)</span>
+              </div>
+              <h3 id="dir-title" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">
+                Start → Destination
+              </h3>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <div class="flex items-center bg-white p-0.5 rounded-xl border border-slate-200 text-xs font-bold">
+                <button data-mode="driving" class="dir-mode-btn px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white transition">
+                  🚗 Drive / Taxi
+                </button>
+                <button data-mode="foot" class="dir-mode-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">
+                  🚶 Walk
+                </button>
+              </div>
+              <button id="btn-clear-route"
+                class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 text-xs font-bold transition"
+                title="Clear route line">
+                ✕ Clear
+              </button>
+            </div>
+          </div>
+
+          <!-- Route Summary Metrics (Distance, Time, Est. Taxi Fare in KWD & PHP) -->
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-white rounded-xl border border-slate-200 px-3 py-2 text-center">
+              <div class="text-[10px] font-bold uppercase text-slate-400">Layo (Distance)</div>
+              <div id="dir-distance" class="font-mono-clock text-sm sm:text-base font-extrabold text-slate-900">-- km</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 px-3 py-2 text-center">
+              <div class="text-[10px] font-bold uppercase text-slate-400">Oras (ETA)</div>
+              <div id="dir-duration" class="font-mono-clock text-sm sm:text-base font-extrabold text-emerald-700">-- min</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 px-3 py-2 text-center">
+              <div class="text-[10px] font-bold uppercase text-slate-400">Est. Taxi Fare</div>
+              <div id="dir-taxi" class="font-mono-clock text-xs sm:text-sm font-extrabold text-amber-700">-- KWD</div>
+            </div>
+          </div>
+
+          <!-- Turn-by-Turn Steps List -->
+          <div id="dir-steps" class="max-h-52 overflow-y-auto bg-white rounded-xl border border-slate-200 divide-y divide-slate-100">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Pills -->
+      <div id="nearby-places">
+        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Mga malalapit na pasyalan</h2>
+        <p class="text-sm text-slate-600 mt-1">Nakaayos mula sa pinakamalapit sa napili mong lokasyon.</p>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <label for="place-search" class="sr-only">Maghanap ng pasyalan</label>
+        <input id="place-search" type="search"
+          placeholder="🔍 Maghanap ng pasyalan..."
+          class="w-full sm:w-64 px-3.5 py-2 rounded-full bg-white border border-slate-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-600" />
+        <div id="place-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button data-filter="all" class="place-filter-btn px-3.5 py-2 rounded-full bg-emerald-600 text-white font-semibold text-xs sm:text-sm shrink-0 transition">
+            All (20)
+          </button>
+          <button data-filter="free" class="place-filter-btn px-3.5 py-2 rounded-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs sm:text-sm shrink-0 transition">
+            Free Entry (Libre)
+          </button>
+          <button data-filter="Kuwait City" class="place-filter-btn px-3.5 py-2 rounded-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs sm:text-sm shrink-0 transition">
+            Kuwait City
+          </button>
+          <button data-filter="Salmiya" class="place-filter-btn px-3.5 py-2 rounded-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs sm:text-sm shrink-0 transition">
+            Salmiya
+          </button>
+          <button data-filter="parks" class="place-filter-btn px-3.5 py-2 rounded-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs sm:text-sm shrink-0 transition">
+            Parks &amp; Waterfront
+          </button>
+          <button data-filter="malls" class="place-filter-btn px-3.5 py-2 rounded-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs sm:text-sm shrink-0 transition">
+            Malls &amp; Markets
+          </button>
+          <button data-filter="culture" class="place-filter-btn px-3.5 py-2 rounded-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs sm:text-sm shrink-0 transition">
+            Museums &amp; Culture
+          </button>
+          <button data-filter="favorites" class="place-filter-btn px-3.5 py-2 rounded-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs sm:text-sm shrink-0 transition">
+            ★ Favorites
+          </button>
+        </div>
+      </div>
+
+      <!-- Curated Kuwait Places Grid -->
+      <div id="places-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: FOODS, MENUS & KWD-TO-PHP PRICING                            -->
+    <!-- =================================================================== -->
+    <section id="tab-food" class="hidden space-y-7" role="tabpanel" aria-labelledby="tab-food">
+      <!-- Quick KWD <-> PHP Price Converter Card -->
+      <div class="bg-white rounded-2xl border border-amber-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-lg">💱</span>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">
+              Kuwait Dinar (KWD) → Philippine Peso (₱) Converter
+            </h2>
+          </div>
+          <p id="food-rate-note" class="text-xs text-slate-500 mt-0.5">
+            Est. rate: 1 KWD ≈ ₱205.72 • Mag-type ng presyo sa Kuwait para makita agad sa Peso.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 bg-amber-50/70 border border-amber-200 rounded-xl px-3 py-2">
+          <label for="calc-kwd" class="text-xs font-bold text-amber-900">KWD</label>
+          <input id="calc-kwd" type="number" min="0" step="0.25" value="1"
+            class="w-20 px-2 py-1 rounded-lg bg-white border border-amber-300 font-mono-clock font-bold text-sm text-slate-900 focus:outline-none focus:border-emerald-600" />
+          <span class="text-slate-400 font-bold">=</span>
+          <span id="calc-php" class="font-mono-clock font-extrabold text-base text-emerald-700 min-w-[82px]">₱206</span>
+        </div>
+      </div>
+
+      <!-- Section A: Must-Try Halal Kuwaiti Foods -->
+      <div class="space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">
+              Must-Try Halal Kuwaiti Foods (Gabay sa Pagkain)
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              12 popular dishes, may presyo sa KWD at Peso (₱), at 🔊 audio kung paano bigkasin.
+            </p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
+            100% Halal
+          </span>
+        </div>
+
+        <div id="dishes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Section B: Recommended Restaurants, Full Menus & Directions -->
+      <div class="space-y-3.5 pt-2">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">
+              Restaurants, Menus &amp; Prices (KWD &amp; ₱ PHP)
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              I-tap ang <strong>View Menu</strong> para makita ang listahan ng pagkain at presyo sa Peso, o <strong>Directions</strong> para sa ruta sa mapa.
+            </p>
+          </div>
+
+          <label for="restaurant-search" class="sr-only">Maghanap ng restaurant</label>
+          <input id="restaurant-search" type="search"
+            placeholder="🔍 Maghanap ng restaurant..."
+            class="w-full sm:w-64 px-3.5 py-2 rounded-full bg-white border border-slate-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-500" />
+
+          <!-- Restaurant Filter Pills -->
+          <div id="food-filters" class="flex items-center gap-1.5">
+            <button data-food-filter="all" class="food-filter-btn px-3.5 py-2 rounded-full bg-amber-600 text-white font-semibold text-xs sm:text-sm transition">
+              All
+            </button>
+            <button data-food-filter="pinoy" class="food-filter-btn px-3.5 py-2 rounded-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs sm:text-sm transition">
+              🇵🇭 Pinoy Food
+            </button>
+            <button data-food-filter="kuwaiti" class="food-filter-btn px-3.5 py-2 rounded-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs sm:text-sm transition">
+              🇰🇼 Kuwaiti Halal
+            </button>
+            <button data-food-filter="favorites" class="food-filter-btn px-3.5 py-2 rounded-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs sm:text-sm transition">
+              ★ Favorites
+            </button>
+          </div>
+        </div>
+
+        <div id="restaurants-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: TAGALOG <-> KUWAITI ARABIC TRANSLATOR                        -->
+    <!-- =================================================================== -->
+    <section id="tab-translator" class="hidden space-y-6" role="tabpanel" aria-labelledby="tab-translator">
+      <!-- Bidirectional Translator Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+        <!-- Direction Bar + Swap Button -->
+        <div class="flex items-center justify-between gap-2 bg-slate-50 p-2 rounded-2xl border border-slate-200">
+          <div id="lang-from" class="flex-1 text-center font-bold text-xs sm:text-sm text-slate-800 py-1.5">
+            🇵🇭 Tagalog
+          </div>
+          <button id="btn-swap-lang"
+            class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition active:scale-95 shrink-0">
+            ⇄ Swap
+          </button>
+          <div id="lang-to" class="flex-1 text-center font-bold text-xs sm:text-sm text-emerald-700 py-1.5">
+            🇰🇼 Kuwaiti Arabic
+          </div>
+        </div>
+
+        <!-- Two Panels: Input & Output -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Input Panel -->
+          <div class="flex flex-col justify-between bg-slate-50/70 rounded-2xl border border-slate-200 p-4 space-y-3">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label id="input-label" for="trans-input" class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Tagalog → Kuwaiti Arabic
+                </label>
+                <button id="btn-clear-input" class="text-xs font-semibold text-slate-400 hover:text-rose-600 transition">
+                  Clear
+                </button>
+              </div>
+              <textarea id="trans-input" rows="3"
+                placeholder="Halimbawa: Magkano ito? / Kamusta ka? / Saan ang banyo? / Gutom na ako..."
+                class="w-full bg-white rounded-xl border border-slate-200 focus:border-emerald-600 focus:outline-none p-3 text-[15px] text-slate-900 placeholder-slate-400 resize-none"></textarea>
+            </div>
+            <button id="btn-translate"
+              class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition active:scale-[0.99]">
+              Isalin (Translate)
+            </button>
+          </div>
+
+          <!-- Output Panel -->
+          <div class="flex flex-col justify-between bg-emerald-50/60 rounded-2xl border border-emerald-200 p-4 space-y-3">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span id="res-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
+                  Kuwaiti Dialect (Khaleeji)
+                </span>
+                <span id="res-sub" class="text-xs font-medium text-slate-500 truncate">
+                  Tagalog: "Kamusta ka?"
+                </span>
+              </div>
+
+              <!-- Main Translated Text -->
+              <div id="res-main" dir="rtl" class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug pt-1">
+                شلونج؟ / شلونك؟
+              </div>
+
+              <!-- Easy Filipino Phonetic Guide -->
+              <div id="res-phonetic" class="text-base sm:text-lg font-bold text-emerald-700">
+                Shlo-nich? / Shlo-nak?
+              </div>
+
+              <!-- Tagalog Usage Tip -->
+              <p id="res-note" class="text-xs sm:text-sm text-slate-600 bg-white/85 rounded-xl px-3 py-2 border border-emerald-100">
+                💡 "Shlo-nich" kung babae ang kausap; "Shlo-nak" kung lalaki.
+              </p>
+            </div>
+
+            <!-- Listen (Audio) & Copy Buttons -->
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button id="btn-listen"
+                class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-95">
+                <span>🔊</span>
+                <span>Listen (Audio)</span>
+              </button>
+              <button id="btn-copy"
+                class="py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-95">
+                <span>📋</span>
+                <span>Copy</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- One-Tap Phrasebook -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">One-Tap Kuwaiti Phrasebook</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Pindutin ang parirala para isalin agad, o ang 🔊 para iparinig nang malakas.
+          </p>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="phrase-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button data-pcat="all" class="phrase-cat-btn px-3.5 py-1.5 rounded-full bg-emerald-600 text-white font-semibold text-xs shrink-0 transition">
+            All
+          </button>
+          <button data-pcat="greetings" class="phrase-cat-btn px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs shrink-0 transition">
+            Greetings
+          </button>
+          <button data-pcat="taxi" class="phrase-cat-btn px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs shrink-0 transition">
+            Taxi &amp; Directions
+          </button>
+          <button data-pcat="shopping" class="phrase-cat-btn px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs shrink-0 transition">
+            Shopping &amp; Tawad
+          </button>
+          <button data-pcat="food" class="phrase-cat-btn px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs shrink-0 transition">
+            Food &amp; Ordering
+          </button>
+          <button data-pcat="work" class="phrase-cat-btn px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs shrink-0 transition">
+            Work &amp; Home
+          </button>
+          <button data-pcat="emergency" class="phrase-cat-btn px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs shrink-0 transition">
+            Emergency &amp; Doctor
+          </button>
+        </div>
+
+        <!-- Phrase Rows -->
+        <div id="phrasebook-list" class="divide-y divide-slate-100">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- EMERGENCY / MWO HOTLINES MODAL                                        -->
+  <!-- ===================================================================== -->
+  <div id="emergency-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm"
+    role="dialog" aria-modal="true" aria-labelledby="emergency-modal-title">
+    <div class="w-full max-w-md bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-rose-50 border-b border-rose-100 flex items-center justify-between">
+        <div>
+          <h2 id="emergency-modal-title" class="text-base font-extrabold text-rose-900">Emergency &amp; MWO Hotlines</h2>
+          <p class="text-xs text-rose-700">Pindutin ang numero para tumawag agad</p>
+        </div>
+        <button id="btn-close-emergency" aria-label="Close emergency hotlines"
+          class="w-8 h-8 rounded-full bg-white hover:bg-rose-100 text-rose-700 font-bold text-sm flex items-center justify-center border border-rose-200">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-4 space-y-2.5">
+        <a href="tel:112" class="flex items-center justify-between p-3.5 rounded-2xl bg-rose-50/70 hover:bg-rose-50 border border-rose-200 transition">
+          <div>
+            <div class="text-[11px] font-bold text-rose-600 uppercase">Police • Ambulance • Fire</div>
+            <div class="text-sm font-extrabold text-slate-900">Kuwait Emergency</div>
+            <div class="font-mono-clock text-base font-bold text-rose-700">112</div>
+          </div>
+          <span class="px-3.5 py-2 rounded-xl bg-rose-600 text-white font-bold text-xs">📞 Call</span>
+        </a>
+
+        <a href="tel:+96565585355" class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 transition">
+          <div>
+            <div class="text-[11px] font-bold text-emerald-700 uppercase">Migrant Workers Office (DMW)</div>
+            <div class="text-sm font-extrabold text-slate-900">MWO Kuwait</div>
+            <div class="font-mono-clock text-sm font-bold text-slate-700">+965 6558 5355</div>
+          </div>
+          <span class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs">📞 Call</span>
+        </a>
+
+        <a href="tel:+96594039063" class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 hover:bg-amber-50 border border-slate-200 transition">
+          <div>
+            <div class="text-[11px] font-bold text-amber-700 uppercase">OFW Welfare Assistance</div>
+            <div class="text-sm font-extrabold text-slate-900">OWWA Kuwait</div>
+            <div class="font-mono-clock text-sm font-bold text-slate-700">+965 9403 9063</div>
+          </div>
+          <span class="px-3.5 py-2 rounded-xl bg-amber-600 text-white font-bold text-xs">📞 Call</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- RESTAURANT MENU & KWD/PHP ORDER ESTIMATOR MODAL                       -->
+  <!-- ===================================================================== -->
+  <div id="menu-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm"
+    role="dialog" aria-modal="true" aria-labelledby="menu-modal-title">
+    <div class="w-full max-w-lg max-h-[90vh] bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col">
+      <!-- Modal Photo Header -->
+      <div class="relative h-36 bg-slate-800 shrink-0 overflow-hidden">
+        <div id="menu-modal-backdrop" class="absolute inset-0"></div>
+        <img id="menu-modal-img" src="" alt="Restaurant photo" class="relative z-[1] w-full h-full object-cover" />
+        <div class="absolute inset-0 z-[2] bg-gradient-to-t from-slate-950/80 via-slate-900/30 to-transparent"></div>
+        <button id="btn-close-menu"
+          aria-label="Close restaurant menu"
+          class="absolute top-3 right-3 z-[3] w-8 h-8 rounded-full bg-white/95 hover:bg-white text-slate-800 font-bold text-sm flex items-center justify-center shadow">
+          ✕
+        </button>
+        <div class="absolute bottom-3 left-4 right-4 z-[3] text-white">
+          <div id="menu-modal-area" class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Salmiya</div>
+          <h2 id="menu-modal-title" class="text-lg sm:text-xl font-extrabold leading-tight">Restaurant Menu</h2>
+        </div>
+      </div>
+
+      <!-- Menu Info Banner -->
+      <div class="px-4 py-2.5 bg-amber-50 border-b border-amber-100 flex items-center justify-between gap-2 text-xs">
+        <span class="font-semibold text-amber-900">Tap <strong>+</strong> para i-compute ang total gastos sa KWD at ₱ Peso</span>
+        <span id="menu-modal-rate" class="font-mono-clock font-bold text-emerald-700 shrink-0">1 KWD ≈ ₱206</span>
+      </div>
+
+      <!-- Menu Items List -->
+      <div id="menu-modal-items" class="flex-1 overflow-y-auto divide-y divide-slate-100 px-4">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Order Total Footer & Directions Action -->
+      <div class="p-4 bg-slate-50 border-t border-slate-200 space-y-3 shrink-0">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] font-bold uppercase text-slate-500">Estimated Total (Gastos)</div>
+            <div class="flex items-baseline gap-2">
+              <span id="menu-total-kwd" class="font-mono-clock text-lg font-extrabold text-slate-900">0.00 KWD</span>
+              <span id="menu-total-php" class="font-mono-clock text-sm font-extrabold text-emerald-700">≈ ₱0</span>
+            </div>
+          </div>
+          <button id="btn-reset-menu-calc" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-600 transition">
+            Reset
+          </button>
+        </div>
+
+        <button id="btn-menu-directions"
+          class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.99]">
+          <span>🧭</span>
+          <span>Get Directions to This Restaurant</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC                                                     -->
+  <!-- ===================================================================== -->
+  <script>
+  (function () {
+    'use strict';
+
+    // =========================================================================
+    // 1. OPENFREEMAP STYLE URLS & KUWAIT STARTING POINT PRESETS
+    // =========================================================================
+    const MAP_STYLES = {
+      liberty: 'https://tiles.openfreemap.org/styles/liberty',
+      bright: 'https://tiles.openfreemap.org/styles/bright',
+      positron: 'https://tiles.openfreemap.org/styles/positron'
+    };
+
+    const STARTING_POINTS = {
+      salmiya: { label: 'Salmiya Center', lat: 29.3350, lng: 48.0750 },
+      kuwait_city: { label: 'Kuwait City Center', lat: 29.3759, lng: 47.9774 },
+      hawally: { label: 'Hawally', lat: 29.3328, lng: 48.0286 },
+      farwaniya: { label: 'Farwaniya', lat: 29.2775, lng: 47.9586 },
+      al_rai: { label: 'Al Rai (Near Avenues)', lat: 29.3055, lng: 47.9420 }
+    };
+
+    // =========================================================================
+    // 2. CURATED KUWAIT LOCATIONS (16 PLACES WITH PHOTOS, FEES & COMMUTE GUIDANCE)
+    // =========================================================================
+    const PLACES = [
+      {
+        id: 'p1', num: 1, name: 'Kuwait Towers', area: 'Kuwait City',
+        lat: 29.3897, lng: 48.0033, isFree: false, feeKwd: 3.00, feeLabel: '3.00 KWD',
+        category: 'parks', artTheme: 'towers',
+        commonsFile: 'Kuwait towers.jpg',
+        backupFile: 'Kuwait Towers2025.jpg',
+        tip: 'Libre mag-picture sa tabing-dagat; 3 KWD kung aakyat sa viewing sphere.'
+      },
+      {
+        id: 'p2', num: 2, name: 'Souq Al-Mubarakiya', area: 'Kuwait City',
+        lat: 29.3755, lng: 47.9746, isFree: true, feeKwd: 0, feeLabel: 'Free Entry',
+        category: 'malls', artTheme: 'souq',
+        commonsFile: 'Kuwait_City_Souq_al-Mubarakeya_at_Night_01.jpg',
+        backupFile: 'Souk_Al-Mubarakiya,_ciudad_de_Kuwait,_Kuwait,_2024-08-12,_DD_48.jpg',
+        tip: 'Maraming murang pasalubong, pabango, at masarap na kainan. Maganda pumunta sa hapon o gabi.'
+      },
+      {
+        id: 'p3', num: 3, name: 'Al Shaheed Park', area: 'Kuwait City',
+        lat: 29.3747, lng: 47.9912, isFree: true, feeKwd: 0, feeLabel: 'Free Entry',
+        category: 'parks', artTheme: 'park',
+        commonsFile: 'Al_Shaheed_Park,_Kuwait.jpg',
+        backupFile: 'Shaheed_Park.jpg',
+        tip: 'Pinakamagandang park para maglakad-lakad, mag-relax, at mag-picture tuwing day-off.'
+      },
+      {
+        id: 'p4', num: 4, name: 'The Avenues Mall', area: 'Al Rai',
+        lat: 29.3036, lng: 47.9355, isFree: true, feeKwd: 0, feeLabel: 'Free Entry',
+        category: 'malls', artTheme: 'mall',
+        commonsFile: 'The_Avenues_Mall_1.jpg',
+        backupUrl: 'https://upload.wikimedia.org/wikipedia/commons/a/a7/The_Avenues_Mall_1.jpg',
+        tip: 'Pinakamalaking mall sa Kuwait! Malamig sa loob, magsuot ng komportableng sapatos.'
+      },
+      {
+        id: 'p5', num: 5, name: 'Marina Crescent & Walk', area: 'Salmiya',
+        lat: 29.3440, lng: 48.0650, isFree: true, feeKwd: 0, feeLabel: 'Free Entry',
+        category: 'parks', artTheme: 'marina',
+        commonsFile: 'Marina_Mall_Bridge,_Kuwait.jpg',
+        backupUrl: 'https://upload.wikimedia.org/wikipedia/commons/0/0c/Marina_Mall_Bridge%2C_Kuwait.jpg',
+        tip: 'Magandang tambayan sa tabing-dagat sa Salmiya lalo na kapag papalubog ang araw.'
+      },
+      {
+        id: 'p6', num: 6, name: 'The Scientific Center Walkway', area: 'Salmiya',
+        lat: 29.3401, lng: 48.0972, isFree: true, feeKwd: 0, feeLabel: 'Free Boardwalk',
+        category: 'parks', artTheme: 'waterfront',
+        commonsFile: 'Kuwait_Scientific_Centre,_Salmiya,_Kuwait_06.jpg',
+        backupFile: 'Kuwait_Scientific_Centre,_Salmiya,_Kuwait_City,_Kuwait.jpg',
+        tip: 'Libre magpahangin sa seaside boardwalk; 3.5 KWD kung papasok sa Aquarium sa loob.'
+      },
+      {
+        id: 'p7', num: 7, name: 'Boulevard Park', area: 'Salmiya',
+        lat: 29.3352, lng: 48.0756, isFree: true, feeKwd: 0, feeLabel: 'Free Entry',
+        category: 'parks', artTheme: 'park',
+        commonsFile: 'Arabian_Gulf_Road,_Salmiya,_Kuwait_City,_Kuwait_03.jpg',
+        backupFile: 'Salmiya_Kuwait.jpg',
+        tip: 'Malawak na parke at mall sa Salmiya na may lawa, fountain, at maraming kainan.'
+      },
+      {
+        id: 'p8', num: 8, name: 'Salmiya Souq / Pinoy Hub', area: 'Salmiya',
+        lat: 29.3340, lng: 48.0769, isFree: true, feeKwd: 0, feeLabel: 'Free Entry',
+        category: 'malls', artTheme: 'souq',
+        commonsFile: 'Salmiya_Kuwait.jpg',
+        backupFile: 'Salmiya,_Kuwait_at_night_cropped.jpg',
+        tip: 'Tambayan ng mga Kabayan! Maraming Pinoy groceries, kainan, at murang bilihan.'
+      },
+      {
+        id: 'p9', num: 9, name: 'Green Island', area: 'Kuwait City',
+        lat: 29.3654, lng: 48.0314, isFree: false, feeKwd: 1.50, feeLabel: '1.50 KWD',
+        category: 'parks', artTheme: 'island',
+        commonsFile: 'Center of Green Island.jpg',
+        backupFile: 'Green island kuwait.JPG',
+        tip: 'Magandang isla para sa picnic at pamamasyal malapit sa dagat kasama ang mga kaibigan.'
+      },
+      {
+        id: 'p10', num: 10, name: 'Grand Mosque of Kuwait', area: 'Kuwait City',
+        lat: 29.3792, lng: 47.9745, isFree: true, feeKwd: 0, feeLabel: 'Free Entry',
+        category: 'malls', artTheme: 'mosque',
+        commonsFile: 'Kuwait City Grand Mosque Exterior South Facade 5.jpg',
+        backupFile: 'Kuwait City Grand Mosque Exterior Doors.jpg',
+        tip: 'Napakagandang makasaysayang mosque. Magsuot ng disente at komportableng damit kung papasok.'
+      },
+      {
+        id: 'p11', num: 11, name: 'Shaab Park & Lake', area: 'Salmiya',
+        lat: 29.3422, lng: 48.0465, isFree: true, feeKwd: 0, feeLabel: 'Free Entry',
+        category: 'parks', artTheme: 'park',
+        imgUrl: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=800&q=75',
+        commute: 'Taxi o bus; 15–20 minutong lakad mula Salmiya area',
+        tip: 'May lawa, fountain, at malawak na playground. Magandang lugar para sa madaling afternoon walk.'
+      },
+      {
+        id: 'p12', num: 12, name: 'Old Doha Souq', area: 'Kuwait City',
+        lat: 29.3884, lng: 47.9288, isFree: true, feeKwd: 0, feeLabel: 'Free Entry',
+        category: 'malls', artTheme: 'souq',
+        imgUrl: 'https://images.unsplash.com/photo-1515003197210-e0cd71810b5f?auto=format&fit=crop&w=800&q=75',
+        commute: 'Taxi / ride app ang pinaka-madali',
+        tip: 'Maliit na souq na may isda, gulay, spices, at local food.'
+      },
+      {
+        id: 'p13', num: 13, name: 'Hawally Public Park', area: 'Hawally',
+        lat: 29.3324, lng: 48.0281, isFree: true, feeKwd: 0, feeLabel: 'Free Entry',
+        category: 'parks', artTheme: 'park',
+        imgUrl: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=800&q=75',
+        commute: 'City bus o taxi; maganda sa walking distance sa Hawally shops',
+        tip: 'Tahimik na parke malapit sa mga tindahan at public transport.'
+      },
+      {
+        id: 'p14', num: 14, name: 'Souq Sharq Waterfront', area: 'Kuwait City',
+        lat: 29.3777, lng: 47.9778, isFree: true, feeKwd: 0, feeLabel: 'Free Entry',
+        category: 'parks', artTheme: 'marina',
+        commonsFile: 'Kuwait City Souq Sharq Marina 02.jpg',
+        backupFile: 'Kuwait City Souq Sharq 02.jpg',
+        commute: 'Taxi / bus; pwedeng lakarin mula Kuwait City Center',
+        tip: 'Mall at seaside promenade na may magandang sunset view.'
+      },
+      {
+        id: 'p15', num: 15, name: 'Al Kout Beach', area: 'Fahaheel',
+        lat: 29.0728, lng: 48.1264, isFree: true, feeKwd: 0, feeLabel: 'Free Entry',
+        category: 'parks', artTheme: 'waterfront',
+        imgUrl: 'https://upload.wikimedia.org/wikipedia/commons/8/8f/Al_Kout_Beach_Kuwait.jpg',
+        commute: 'Kinakailangan ang taxi, ride app, o sariling kotse',
+        tip: 'Beach, fountain show, at maraming kainan sa Fahaheel area.'
+      },
+      {
+        id: 'p16', num: 16, name: 'The Promenade Mall', area: 'Hawally',
+        lat: 29.3387, lng: 48.0001, isFree: true, feeKwd: 0, feeLabel: 'Free Entry',
+        category: 'malls', artTheme: 'mall',
+        imgUrl: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&q=75',
+        commute: 'Taxi o city bus; madaling i-access mula Hawally',
+        tip: 'Mas tahimik na mall para magpalamig, mamili, o kumain.'
+      },
+      {
+        id: 'p17', num: 17, name: 'Kuwait National Museum', area: 'Kuwait City',
+        lat: 29.3733, lng: 47.9669, isFree: false, feeKwd: 0,
+        priceLabel: 'I-check ang oras at bayad bago pumunta',
+        category: 'culture', artTheme: 'mosque',
+        commonsFile: 'Kwnmuseum.jpg',
+        commute: 'Taxi / ride app; city bus routes vary by starting area',
+        tip: 'Kilalanin ang kasaysayan at pamana ng Kuwait. I-check muna ang opening hours dahil maaaring magbago.'
+      },
+      {
+        id: 'p18', num: 18, name: 'Kuwait Zoo', area: 'Omariya',
+        lat: 29.3002, lng: 47.9611, isFree: false, feeKwd: 0,
+        priceLabel: 'May bayad ang ticket • i-check ang kasalukuyang presyo',
+        category: 'parks', artTheme: 'park',
+        commonsFile: 'A view from kuwait zoo by irvin calicut (12).JPG',
+        commute: 'Taxi / ride app ang pinaka-diretso; bus stop at walking distance ay depende sa route',
+        tip: 'Family outing sa Omariya. I-check ang opening hours, ticket price, at animal areas bago bumiyahe.'
+      },
+      {
+        id: 'p19', num: 19, name: 'Kuwait Aqua Park', area: 'Kuwait City',
+        lat: 29.3892, lng: 48.0035, isFree: false, feeKwd: 0,
+        priceLabel: 'Paid entry • i-check ang kasalukuyang ticket price',
+        category: 'parks', artTheme: 'waterfront',
+        commonsFile: 'Aqua Park near Kuwait Towers.jpg',
+        commute: 'Taxi / ride app; malapit sa Kuwait Towers at Gulf Road',
+        tip: 'Waterpark sa seaside malapit sa Kuwait Towers. Seasonal hours at rules ay maaaring magbago; i-check bago pumunta.'
+      },
+      {
+        id: 'p20', num: 20, name: 'Sheikh Jaber Al-Ahmad Cultural Centre', area: 'Kuwait City',
+        lat: 29.3604, lng: 47.9565, isFree: false, feeKwd: 0,
+        priceLabel: 'Grounds free • events may require tickets',
+        category: 'culture', artTheme: 'mall',
+        commonsFile: 'Sheikh Jaber Al Ahmad Cultural Centre Kuwait.jpg',
+        commute: 'Taxi / ride app; city bus availability depends on the event',
+        tip: 'Kapansin-pansing cultural complex para sa performances at events. I-check ang event schedule at ticketing.'
+      }
+    ];
+
+    // =========================================================================
+    // 3. FOODS & RECOMMENDED RESTAURANTS WITH PHOTOS & FULL MENUS (KWD & PHP)
+    // =========================================================================
+    const DISHES = [
+      {
+        id: 'd1', emoji: '🍛', name: 'Chicken Machboos',
+        ar: 'مجبوس دجاج', phonetic: 'Mach-boos Di-yay',
+        minKwd: 1.75, maxKwd: 3.50, artTheme: 'food_rice',
+        commonsFile: 'Machboos_(cropped).JPG',
+        backupFile: 'Machboos.JPG',
+        desc: 'Pambansang ulam ng Kuwait. Mabangong kanin na may malambot na manok at tomato sauce (Daqoos).'
+      },
+      {
+        id: 'd2', emoji: '🌯', name: 'Shawarma',
+        ar: 'شاورما', phonetic: 'Sha-war-ma',
+        minKwd: 0.50, maxKwd: 1.25, artTheme: 'food_grill',
+        commonsFile: 'Shawarma_preparation_in_central_Aleppo,_Syria.jpg',
+        desc: 'Sulit na meryenda! Tinapay na may inihaw na manok o karne, garlic sauce, at atsara.'
+      },
+      {
+        id: 'd3', emoji: '🐟', name: 'Mutabbaq Samak',
+        ar: 'مطبق سمك', phonetic: 'Mu-tab-baq Sa-mak',
+        minKwd: 2.50, maxKwd: 4.50, artTheme: 'food_fish',
+        commonsFile: 'Fish_Sayadieh.jpg',
+        desc: 'Pritong isda na may pampalasa na nakapatong sa mabangong spiced rice at caramelized onions.'
+      },
+      {
+        id: 'd4', emoji: '🥣', name: 'Harees',
+        ar: 'هريس', phonetic: 'Ha-rees',
+        minKwd: 1.25, maxKwd: 2.50, artTheme: 'food_rice',
+        commonsFile: 'Harressa_or_Harees.jpeg',
+        desc: 'Creamy at malapot na lugaw na gawa sa trigo (wheat) at karne. Masarap sa malamig na gabi.'
+      },
+      {
+        id: 'd5', emoji: '🥟', name: 'Samboosa',
+        ar: 'سمبوسة', phonetic: 'Sam-boo-sa',
+        minKwd: 0.15, maxKwd: 0.60, artTheme: 'food_sweet',
+        commonsFile: 'Samosa.jpg',
+        backupFile: 'Punjabi_Samosas.jpg',
+        desc: 'Malutong na pritong pastry na may palamang keso, patatas, o gulay. Parang maliit na empanada!'
+      },
+      {
+        id: 'd6', emoji: '🍩', name: 'Luqaimat & Karak Tea',
+        ar: 'لقيمات وكرك', phonetic: 'Lu-qai-mat wa Ka-rak',
+        minKwd: 0.75, maxKwd: 1.50, artTheme: 'food_sweet',
+        commonsFile: 'Karak_&_Luqaimat.jpg',
+        backupFile: 'Luqaimat.jpg',
+        desc: 'Maliliit na malutong na Arabic donuts na may date syrup, kapares ng mainit at creamy na Karak milk tea.'
+      },
+      {
+        id: 'd7', emoji: '🍲', name: 'Jireesh',
+        ar: 'جريش', phonetic: 'Ji-reesh',
+        minKwd: 1.50, maxKwd: 3.00, artTheme: 'food_rice',
+        imgUrl: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=75',
+        desc: 'Makunat at masarap na lugaw mula sa durog na trigo, karne, at tomato.'
+      },
+      {
+        id: 'd8', emoji: '🥘', name: 'Qouzi',
+        ar: 'قوزي', phonetic: 'Qoo-zi',
+        minKwd: 3.50, maxKwd: 7.00, artTheme: 'food_rice',
+        imgUrl: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=75',
+        desc: 'Pinalambot na roasted lamb na may spiced rice, nuts, at karne.'
+      },
+      {
+        id: 'd9', emoji: '🥗', name: 'Tabbouleh',
+        ar: 'تبولة', phonetic: 'Tab-bou-leh',
+        minKwd: 1.00, maxKwd: 2.25, artTheme: 'food_fish',
+        imgUrl: 'https://images.unsplash.com/photo-1546793665-c74683f339c1?auto=format&fit=crop&w=800&q=75',
+        desc: 'Preskong salad na may parsley, bulgur wheat, kamatis, lemon, at olive oil.'
+      },
+      {
+        id: 'd10', emoji: '🫘', name: 'Ful Medames',
+        ar: 'فول مدمس', phonetic: 'Fool Med-da-mes',
+        minKwd: 0.75, maxKwd: 1.75, artTheme: 'food_rice',
+        imgUrl: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=75',
+        desc: 'Mainit na beans na may olive oil, lemon, at pita bread. Sulit na almusal.'
+      },
+      {
+        id: 'd11', emoji: '🥙', name: 'Falafel',
+        ar: 'فلافل', phonetic: 'Fa-la-fel',
+        minKwd: 0.50, maxKwd: 1.50, artTheme: 'food_grill',
+        commonsFile: 'Falafel 1.JPG',
+        backupFile: 'Falafel and avocado.jpg',
+        desc: 'Malutong na chickpea patties na may tahini sauce at bagong pita.'
+      },
+      {
+        id: 'd12', emoji: '🥛', name: 'Tamar Hindi',
+        ar: 'تمر هندي', phonetic: 'Ta-mar Hin-di',
+        minKwd: 0.25, maxKwd: 0.75, artTheme: 'food_sweet',
+        imgUrl: 'https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=800&q=75',
+        desc: 'Matamis-asim na tamarind juice na pampalamig sa mainit na araw.'
+      }
+    ];
+
+    const RESTAURANTS = [
+      {
+        id: 'r1', name: 'Freej Swaeleh', area: 'Salmiya',
+        lat: 29.3357, lng: 48.0734, type: 'kuwaiti', minKwd: 2.50, maxKwd: 5.50,
+        artTheme: 'food_rice',
+        commonsFile: 'Machboos.JPG',
+        backupFile: 'Machboos_(cropped).JPG',
+        specialty: 'Authentic Kuwaiti Machboos & Mutabbaq Samak',
+        tip: 'Sikat na kainan sa Salmiya para matikman ang tunay na lutong Kuwaiti.',
+        menu: [
+          { name: 'Chicken Machboos (مجبوس دجاج)', desc: 'Spiced rice + half roasted chicken + Daqoos sauce', kwd: 2.75 },
+          { name: 'Lamb Machboos (مجبوس لحم)', desc: 'Malambot na tupa na may mabangong kanin', kwd: 3.75 },
+          { name: 'Mutabbaq Zubaida / Samak', desc: 'Pritong isda na may Kuwaiti spiced rice', kwd: 4.25 },
+          { name: 'Lentil Soup (Shorbat Adas)', desc: 'Mainit na sabaw na bagay sa pampagana', kwd: 1.00 },
+          { name: 'Fresh Lemon Mint Juice', desc: 'Malamig at preskong inumin', kwd: 1.25 }
+        ]
+      },
+      {
+        id: 'r2', name: 'Mais Alghanim', area: 'Kuwait City',
+        lat: 29.3831, lng: 47.9963, type: 'kuwaiti', minKwd: 4.00, maxKwd: 8.50,
+        artTheme: 'food_grill',
+        commonsFile: 'Mixed_Grill_&_Rice_on_Sizzling_Plate.jpg',
+        backupFile: 'An_Arab_kebab.jpg',
+        specialty: 'Mixed Grills, Kebabs & Fresh Hummus',
+        tip: 'Magandang family restaurant malapit sa Kuwait Towers para sa special occasions.',
+        menu: [
+          { name: 'Mixed Grill Platter', desc: 'Shish Tawook, Beef Tikka, at Kebab + pita bread', kwd: 5.75 },
+          { name: 'Shish Tawook Meal', desc: 'Inihaw na chicken skewers + garlic sauce & fries', kwd: 4.25 },
+          { name: 'Creamy Hummus & Fresh Bread', desc: 'Bagong lutong tinapay na may hummus dip', kwd: 1.50 },
+          { name: 'Fattoush Salad', desc: 'Preskong gulay na may malutong na pita chips', kwd: 1.75 },
+          { name: 'Karak Tea / Mint Tea Pot', desc: 'Mainit na tsaa panghimagas', kwd: 1.25 }
+        ]
+      },
+      {
+        id: 'r3', name: 'Jollibee Kuwait', area: 'Salmiya / Al Rai',
+        lat: 29.3338, lng: 48.0761, type: 'pinoy', minKwd: 1.50, maxKwd: 3.50,
+        artTheme: 'food_pinoy',
+        commonsFile: 'Jollibee_chickenjoy_and_rice_(2024-01-19).jpg',
+        backupFile: 'Jollibee_Chickenjoy_with_Palabok.jpg',
+        specialty: 'Chickenjoy, Jolly Spaghetti & Palabok',
+        tip: 'Kapag nami-miss ni Nanay ang lasang Pilipinas!',
+        menu: [
+          { name: '1pc Chickenjoy w/ Rice & Drink', desc: 'Crispylicious fried chicken + gravy + kanin', kwd: 1.65 },
+          { name: '2pc Chickenjoy w/ Rice & Drink', desc: 'Dalawang pirasong Chickenjoy value meal', kwd: 2.35 },
+          { name: 'Jolly Spaghetti + 1pc Chickenjoy', desc: 'Sweet-style Pinoy spaghetti + Chickenjoy', kwd: 2.45 },
+          { name: 'Palabok Fiesta w/ Drink', desc: 'Classic Pinoy palabok na maraming sahog', kwd: 1.95 },
+          { name: 'Peach Mango Pie', desc: 'Malutong at matamis na paboritong panghimagas', kwd: 0.65 }
+        ]
+      },
+      {
+        id: 'r4', name: "Max's Restaurant Kuwait", area: 'Salmiya',
+        lat: 29.3346, lng: 48.0751, type: 'pinoy', minKwd: 2.50, maxKwd: 6.00,
+        artTheme: 'food_pinoy',
+        commonsFile: 'Tanghalian_sa_La_Herencia_Comida.jpg',
+        backupFile: 'Filipino_Lunch_.jpg',
+        specialty: 'Fried Chicken, Kare-Kare & Sinigang',
+        tip: 'Komportableng Pinoy restaurant sa Salmiya para sa salu-salo.',
+        menu: [
+          { name: "Max's Quarter Fried Chicken Meal", desc: 'May kasamang kanin, atsara, at kamote fries', kwd: 2.75 },
+          { name: 'Beef Kare-Kare (w/ Bagoong)', desc: 'Malambot na baka sa peanut sauce + gulay', kwd: 4.50 },
+          { name: 'Sinigang na Hipon / Bangus', desc: 'Maasim at mainit na sabaw na lutong-Pinoy', kwd: 4.25 },
+          { name: 'Pancit Canton (Regular)', desc: 'Masarap na pansit na pwedeng pang-dalawahan', kwd: 2.95 },
+          { name: 'Sago’t Gulaman / Halo-Halo', desc: 'Malamig na Pinoy dessert', kwd: 1.45 }
+        ]
+      },
+      {
+        id: 'r5', name: 'Pinoy Eateries (Salmiya Souq)', area: 'Salmiya Souq',
+        lat: 29.3342, lng: 48.0772, type: 'pinoy', minKwd: 1.25, maxKwd: 3.00,
+        artTheme: 'food_pinoy',
+        commonsFile: 'Filipino_Chicken_Adobo_with_rice.jpg',
+        backupFile: 'Filipino_Lunch_.jpg',
+        specialty: 'Lutong-Bahay, Chicken Adobo, Silog & Halo-Halo',
+        tip: 'Abot-kayang pagkaing Pinoy sa loob at paligid ng Salmiya Souq.',
+        menu: [
+          { name: 'Chicken Adobo w/ Garlic Rice', desc: 'Classic lutong-bahay na adobong manok', kwd: 1.50 },
+          { name: 'Tapsilog / Bangsilog Meal', desc: 'Beef tapa o daing na bangus + itlog + sinangag', kwd: 1.75 },
+          { name: 'Beef Bulalo Soup (Solo)', desc: 'Mainit na nilagang baka at mais', kwd: 2.25 },
+          { name: 'Pancit Bihon Guisado', desc: 'Budget-friendly meryenda para kay Nanay', kwd: 1.25 },
+          { name: 'Special Halo-Halo', desc: 'May ube, leche flan, at minatamis na saging', kwd: 1.25 }
+        ]
+      },
+      {
+        id: 'r6', name: 'Al-Mubarakiya Traditional Grills', area: 'Kuwait City',
+        lat: 29.3752, lng: 47.9742, type: 'kuwaiti', minKwd: 1.25, maxKwd: 3.25,
+        artTheme: 'food_grill',
+        commonsFile: 'An_Arab_kebab.jpg',
+        backupFile: 'Shawarma_preparation_in_central_Aleppo,_Syria.jpg',
+        specialty: 'Halal Kebabs, Tikka & Fresh Khubz',
+        tip: 'Masarap at sulit na inihaw sa open-air souk, lalo na sa gabi.',
+        menu: [
+          { name: 'Chicken Shawarma Sandwich', desc: 'Mainit at siksik sa manok + garlic sauce', kwd: 0.75 },
+          { name: 'Beef Tikka Skewers (4 pcs)', desc: 'Inihaw sa uling + mainit na Iranian bread', kwd: 2.00 },
+          { name: 'Grilled Half Chicken + Rice', desc: 'Sulit na ulam sa Souq Al-Mubarakiya', kwd: 2.25 },
+          { name: 'Falafel & Samboosa Plate', desc: 'Malutong na meryenda (6 pieces)', kwd: 0.75 },
+          { name: 'Traditional Karak Chai', desc: 'Sweet spiced milk tea sa tabi ng souk', kwd: 0.25 }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 4. KUWAITI ARABIC (KHALEEJI) <-> TAGALOG PHRASEBOOK
+    // =========================================================================
+    const PHRASES = [
+      // Greetings
+      { cat: 'greetings', tl: 'Kamusta ka?', ar: 'شلونج؟ / شلونك؟', ph: 'Shlo-nich? / Shlo-nak?', note: '"Shlo-nich" kung babae ang kausap; "Shlo-nak" kung lalaki.', keys: 'kumusta hello how are you shlonak shlonich' },
+      { cat: 'greetings', tl: 'Magandang umaga', ar: 'صباح الخير', ph: 'Sa-bah al-khair', note: 'Sagot kapag binati ka: "Sabah an-noor".', keys: 'good morning sabah' },
+      { cat: 'greetings', tl: 'Magandang gabi / hapon', ar: 'مساء الخير', ph: 'Ma-saa al-khair', note: 'Ginagamit mula hapon hanggang gabi.', keys: 'good evening afternoon masaa' },
+      { cat: 'greetings', tl: 'Mabuti naman, salamat sa Diyos', ar: 'زين الحمد لله', ph: 'Zain, Al-ham-du-lil-lah', note: 'Karaniwang sagot kapag tinanong ka ng "Shlonich?".', keys: 'fine good im fine zain alhamdulillah' },
+      { cat: 'greetings', tl: 'Maraming salamat', ar: 'مشكور / مشكورة وايد', ph: 'Mash-koor / Mash-koo-ra wa-yed', note: '"Mashkoor" sa lalaki, "Mashkoora" sa babae. "Shukran" ay puwede rin.', keys: 'thank you thanks salamat shukran mashkoor' },
+      { cat: 'greetings', tl: 'Pasensya na / Paumanhin', ar: 'آسفة / السموحه', ph: 'Aas-fa / As-sa-moo-ha', note: 'Magalang na paraan ng paghingi ng paumanhin.', keys: 'sorry excuse me pasensya asfa' },
+      { cat: 'greetings', tl: 'Walang anuman', ar: 'عفواً / العفو', ph: 'Af-wan / Al-a-fu', note: 'Sagot kapag nagpasalamat sa iyo.', keys: 'welcome walang anuman afwan' },
+      { cat: 'greetings', tl: 'Paalam / Ingat ka', ar: 'مع السلامة', ph: 'Ma-as sa-laa-ma', note: 'Magalang na paalam bago umalis.', keys: 'goodbye bye paalam salama' },
+
+      // Taxi & Directions
+      { cat: 'taxi', tl: 'Magkano papunta dito?', ar: 'بكم تروح اهني؟', ph: 'Bi-cham ti-rooh ih-nee?', note: 'Ipakita ang address o mapa habang nagtatanong sa driver.', keys: 'how much taxi papunta bicham' },
+      { cat: 'taxi', tl: 'Dalhin mo ako sa Salmiya', ar: 'ودني السالمية لو سمحت', ph: 'Wad-nee as-Sal-mi-ya law sa-maht', note: 'Puwedeng palitan ang "Salmiya" ng ibang lugar.', keys: 'take me salmiya wadnee' },
+      { cat: 'taxi', tl: 'Dito na lang, para po!', ar: 'وقف اهني لو سمحت', ph: 'Wag-gif ih-nee law sa-maht', note: 'Sabihin sa driver kapag malapit ka na sa bababaan.', keys: 'stop here para po waggif' },
+      { cat: 'taxi', tl: 'Dumiretso lang', ar: 'سيدة', ph: 'See-da', note: 'Napakagamit na salita sa Kuwait! Ibig sabihin ay diretso.', keys: 'straight diretso sida seeda' },
+      { cat: 'taxi', tl: 'Kumanan / Kumaliwa', ar: 'يمين / يسار', ph: 'Ya-meen / Ya-saar', note: '"Yameen" = kanan; "Yasaar" = kaliwa.', keys: 'right left kanan kaliwa yameen yasaar' },
+      { cat: 'taxi', tl: 'Saan ang banyo (CR)?', ar: 'وين الحمام؟', ph: 'Wain al-ham-mam?', note: '"Wain" ang ibig sabihin ng "Saan?".', keys: 'where bathroom toilet cr banyo wain hammam' },
+      { cat: 'taxi', tl: 'Malayo pa ba?', ar: 'بعيد ولا قريب؟', ph: 'Bi-eed wal-la ga-reeb?', note: '"Bieed" = malayo; "Gareeb" = malapit.', keys: 'far near malayo malapit bieed gareeb' },
+
+      // Shopping & Tawad
+      { cat: 'shopping', tl: 'Magkano ito?', ar: 'بكم هذا؟', ph: 'Bi-cham haa-dha?', note: 'Gamitin sa souk o grocery habang itinuturo ang item.', keys: 'how much price magkano bicham hadha' },
+      { cat: 'shopping', tl: 'Ang mahal naman! May tawad ba?', ar: 'وايد غالي! فيه خصم؟', ph: 'Wa-yed ghaa-lee! Fee kha-sim?', note: 'Subukan ito sa Souq Al-Mubarakiya at Salmiya Souq!', keys: 'expensive discount tawad mahal ghali khasim' },
+      { cat: 'shopping', tl: 'Gusto ko ito', ar: 'أبي هذا', ph: 'A-bee haa-dha', note: '"Abee" = gusto ko (Kuwaiti dialect).', keys: 'want this gusto ko abee' },
+      { cat: 'shopping', tl: 'Ayaw ko / Hindi na, salamat', ar: 'ما أبي، مشكور', ph: 'Maa a-bee, mash-koor', note: 'Magalang na pagtanggi kapag may nag-aalok.', keys: 'no thanks ayaw ko maa abee' },
+      { cat: 'shopping', tl: 'Puwede ba K-NET / card?', ar: 'فيه كي نت؟', ph: 'Fee K-NET?', note: 'Halos lahat ng tindahan sa Kuwait ay tumatanggap ng K-NET.', keys: 'card knet bayad payment' },
+      { cat: 'shopping', tl: 'Resibo po, pakisuyo', ar: 'الفاتورة لو سمحت', ph: 'Al-faa-too-ra law sa-maht', note: 'Gamitin sa tindahan o restaurant.', keys: 'receipt bill resibo fatoora' },
+
+      // Food & Ordering
+      { cat: 'food', tl: 'Tubig po, pakisuyo', ar: 'ماي لو سمحت', ph: 'Maay law sa-maht', note: 'Sa Kuwait, "Maay" ang karaniwang tawag sa tubig.', keys: 'water tubig maay' },
+      { cat: 'food', tl: 'Gutom na ako', ar: 'أنا يوعانة', ph: 'A-na yoo-aa-na', note: 'Sabihin "Yoo-aa-na" (babae) o "Yoo-aan" (lalaki).', keys: 'hungry gutom yooana' },
+      { cat: 'food', tl: 'Ang sarap nito!', ar: 'وايد لذيذ!', ph: 'Wa-yed la-dheedh!', note: 'Matutuwa ang nagluto o host kapag sinabi mo ito.', keys: 'delicious masarap sarap ladheedh' },
+      { cat: 'food', tl: 'Walang maanghang (hindi spicy)', ar: 'بدون فلفل', ph: 'Bi-doon fil-fil', note: 'Sabihin ito kung hindi mahilig sa maanghang si Nanay.', keys: 'no spicy walang anghang maanghang filfil' },
+      { cat: 'food', tl: 'Take-out / Ibalot po', ar: 'سفري لو سمحت', ph: 'Sa-fa-ree law sa-maht', note: '"Safaree" ang gamit sa Kuwait para sa take-out.', keys: 'takeout take out balot safaree' },
+      { cat: 'food', tl: 'Isang Karak tea at Shawarma', ar: 'واحد كرك وواحد شاورما', ph: 'Waa-hed ka-rak wa waa-hed sha-war-ma', note: 'Pinakasikat at sulit na meryenda sa Kuwait.', keys: 'order karak tea shawarma' },
+
+      // Work & Home
+      { cat: 'work', tl: 'Sandali lang po', ar: 'شوية بس / لحظة', ph: 'Shway-ya bas / Lah-dha', note: 'Ginagamit kapag may ginagawa ka pa saglit.', keys: 'wait moment sandali shwayya lahdha' },
+      { cat: 'work', tl: 'Tapos na po ako', ar: 'خلاص خلصت', ph: 'Kha-laas, khal-last', note: 'Malinaw na paalam na tapos na ang trabaho.', keys: 'finished done tapos khalaas' },
+      { cat: 'work', tl: 'Hindi ko po naintindihan', ar: 'ما فهمت', ph: 'Maa fa-hamt', note: 'Humingi ng paliwanag nang mahinahon: "Shway-ya shway-ya" (dahan-dahan).', keys: 'dont understand hindi maintindihan maa fahamt' },
+      { cat: 'work', tl: 'Puwede po ba akong magpahinga?', ar: 'ممكن أرتاح شوية؟', ph: 'Mum-kin ar-taah shway-ya?', note: 'Magalang na paalam kapag pagod na.', keys: 'rest pahinga pagod artaah' },
+      { cat: 'work', tl: 'Ano po ang kailangan ninyo?', ar: 'شنو تبين؟ / شنو تبي؟', ph: 'Shi-noo ta-been? / ta-bee?', note: '"Tabeen" para kay Madam; "Tabee" para kay Sir.', keys: 'what do you need kailangan shinoo' },
+
+      // Emergency & Doctor
+      { cat: 'emergency', tl: 'Tulungan niyo po ako!', ar: 'ساعدوني لو سمحتوا!', ph: 'Saa-i-doo-nee law sa-mah-too!', note: 'Tumawag din sa 112 (Kuwait Emergency) kung kinakailangan.', keys: 'help tulong tulungan saaidoonee' },
+      { cat: 'emergency', tl: 'Masama ang pakiramdam ko', ar: 'أنا تعبانة', ph: 'A-na ta-baa-na', note: 'Sabihin ito sa amo o doktor kapag nahihilo o may sakit.', keys: 'sick masama pakiramdam sakit tabaana' },
+      { cat: 'emergency', tl: 'Masakit ang ulo / tiyan ko', ar: 'راسي يعورني / بطني يعورني', ph: 'Raa-see y-aw-wir-nee / Bat-nee y-aw-wir-nee', note: '"Raasee" = ulo; "Batnee" = tiyan.', keys: 'headache stomach ache sakit ulo tiyan raasee batnee' },
+      { cat: 'emergency', tl: 'Kailangan ko ng doktor / ospital', ar: 'أبي دكتور / مستشفى', ph: 'A-bee dok-toor / mus-tash-fa', note: '"Mustashfa" = ospital; "Saydaliya" = botika (pharmacy).', keys: 'doctor hospital pharmacy doktor ospital mustashfa' },
+      { cat: 'emergency', tl: 'Naliligaw ako, puwede magtanong?', ar: 'أنا ضايعة، ممكن مساعدة؟', ph: 'A-na dhaa-i-aa, mum-kin mu-saa-a-da?', note: 'Humingi ng tulong sa security guard o mall staff.', keys: 'lost naliligaw tulong dhaaiaa' }
+    ];
+
+    // =========================================================================
+    // 5. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      activeTab: 'places',
+      placeFilter: 'all',
+      placeSearch: '',
+      foodFilter: 'all',
+      restaurantSearch: '',
+      favoritePlaces: [],
+      favoriteRestaurants: [],
+      phraseCat: 'all',
+      mapStyle: 'liberty',
+      mapReady: false,
+      activeMarkerId: null,
+      userCoords: { ...STARTING_POINTS.salmiya },
+      userStartKey: 'salmiya',
+      userStartLabel: 'Salmiya Center (Default)',
+      activeRoute: null, // { id, lat, lng, name, mode }
+      kwdToPhp: 205.72,
+      rateLive: false,
+      rateUpdatedAt: null,
+      activeMenuRestId: null,
+      menuCart: {},
+      transDir: 'tl-ar', // 'tl-ar' or 'ar-tl'
+      lastSpeechText: 'شلونج؟',
+      lastSpeechLang: 'ar-KW',
+      lastCopyText: 'شلونج؟ / شلونك؟ (Shlo-nich? / Shlo-nak?)'
+    };
+
+    try {
+      state.favoritePlaces = JSON.parse(localStorage.getItem('gabay.favoritePlaces') || '[]');
+      state.favoriteRestaurants = JSON.parse(localStorage.getItem('gabay.favoriteRestaurants') || '[]');
+    } catch (e) {
+      state.favoritePlaces = [];
+      state.favoriteRestaurants = [];
+    }
+
+    let toastTimer = null;
+    const pendingMapQueue = [];
+
+    // =========================================================================
+    // 6. HELPERS, CURRENCY (KWD -> PHP), PHOTOS & UTILITIES
+    // =========================================================================
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[c]);
+    }
+
+    function saveFavorites() {
+      try {
+        localStorage.setItem('gabay.favoritePlaces', JSON.stringify(state.favoritePlaces));
+        localStorage.setItem('gabay.favoriteRestaurants', JSON.stringify(state.favoriteRestaurants));
+      } catch (e) {
+        showToast('Hindi ma-save ang favorites sa browser na ito.');
+      }
+    }
+
+    function toggleFavorite(collectionName, id) {
+      const key = collectionName === 'places' ? 'favoritePlaces' : 'favoriteRestaurants';
+      const index = state[key].indexOf(id);
+      if (index >= 0) {
+        state[key].splice(index, 1);
+        showToast('Tinanggal sa favorites.');
+      } else {
+        state[key].push(id);
+        showToast('Na-save sa favorites.');
+      }
+      saveFavorites();
+      if (collectionName === 'places') renderPlaces();
+      else renderFood();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function commonsPhotoUrl(fileName, width = 800) {
+      if (!fileName) return '';
+      return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(fileName)}?width=${width}`;
+    }
+
+    function getItemPhotos(item) {
+      const primary = item.imgUrl || (item.commonsFile ? commonsPhotoUrl(item.commonsFile, 800) : '');
+      const backup = item.backupUrl || (item.backupFile ? commonsPhotoUrl(item.backupFile, 800) : '');
+      return { primary, backup };
+    }
+
+    function getCommuteHint(item) {
+      if (item.commute) return item.commute;
+      if (item.area === 'Salmiya' || item.area === 'Al Rai') {
+        return item.category === 'malls'
+          ? 'Taxi o city bus; maganda rin ang walking sa malapit na lugar'
+          : 'Taxi, city bus, o 15–30 minutong lakad';
+      }
+      if (item.area === 'Kuwait City') {
+        return 'Taxi o ride app ang pinaka-madali';
+      }
+      return 'Taxi / ride app; hindi palaging diretso ang public bus';
+    }
+
+    window.__onCardImgError = function (img) {
+      const backup = img.getAttribute('data-backup');
+      if (backup && img.getAttribute('data-tried-backup') !== '1') {
+        img.setAttribute('data-tried-backup', '1');
+        img.src = backup;
+        return;
+      }
+      // Hide failed <img> cleanly so the vibrant illustrated SVG backdrop stays visible
+      img.style.display = 'none';
+    };
+
+    function renderCardArtBackdrop(theme) {
+      const themes = {
+        towers: `
+          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full">
+            <defs><linearGradient id="g-tw" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="60%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></linearGradient></defs>
+            <rect width="640" height="360" fill="url(#g-tw)"/>
+            <circle cx="510" cy="85" r="42" fill="#fde68a" opacity="0.85"/>
+            <rect y="255" width="640" height="105" fill="#0284c7" opacity="0.65"/>
+            <path d="M250 280 L262 65 L274 280 Z" fill="#f8fafc"/><circle cx="262" cy="145" r="32" fill="#0f766e" stroke="#e2e8f0" stroke-width="4"/><circle cx="262" cy="96" r="18" fill="#0d9488" stroke="#e2e8f0" stroke-width="3"/>
+            <path d="M342 280 L352 105 L362 280 Z" fill="#f8fafc"/><circle cx="352" cy="165" r="24" fill="#0f766e" stroke="#e2e8f0" stroke-width="3"/>
+            <path d="M412 280 L419 145 L426 280 Z" fill="#e2e8f0"/>
+          </svg>`,
+        souq: `
+          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full">
+            <defs><linearGradient id="g-sq" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#78350f"/><stop offset="55%" stop-color="#b45309"/><stop offset="100%" stop-color="#451a03"/></linearGradient></defs>
+            <rect width="640" height="360" fill="url(#g-sq)"/>
+            <path d="M0 360 L0 190 Q80 120 160 190 Q240 120 320 190 Q400 120 480 190 Q560 120 640 190 L640 360 Z" fill="#f59e0b" opacity="0.22"/>
+            <circle cx="160" cy="115" r="20" fill="#fde68a" opacity="0.85"/><circle cx="320" cy="95" r="24" fill="#fef08a" opacity="0.9"/><circle cx="480" cy="115" r="20" fill="#fde68a" opacity="0.85"/>
+          </svg>`,
+        park: `
+          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full">
+            <defs><linearGradient id="g-pk" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#059669"/><stop offset="60%" stop-color="#10b981"/><stop offset="100%" stop-color="#064e3b"/></linearGradient></defs>
+            <rect width="640" height="360" fill="url(#g-pk)"/>
+            <circle cx="520" cy="80" r="38" fill="#fef08a" opacity="0.8"/>
+            <path d="M0 245 Q170 185 340 235 T640 220 L640 360 L0 360 Z" fill="#047857" opacity="0.75"/>
+            <circle cx="150" cy="195" r="46" fill="#34d399" opacity="0.55"/><circle cx="220" cy="210" r="38" fill="#6ee7b7" opacity="0.45"/><circle cx="465" cy="190" r="52" fill="#34d399" opacity="0.5"/>
+          </svg>`,
+        mall: `
+          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full">
+            <defs><linearGradient id="g-ml" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="55%" stop-color="#2563eb"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>
+            <rect width="640" height="360" fill="url(#g-ml)"/>
+            <path d="M60 360 L160 80 L480 80 L580 360 Z" fill="#93c5fd" opacity="0.16"/>
+            <rect x="170" y="130" width="90" height="190" rx="10" fill="#e0f2fe" opacity="0.24"/><rect x="275" y="100" width="90" height="220" rx="10" fill="#bae6fd" opacity="0.3"/><rect x="380" y="130" width="90" height="190" rx="10" fill="#e0f2fe" opacity="0.24"/>
+          </svg>`,
+        marina: `
+          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full">
+            <defs><linearGradient id="g-mr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f97316"/><stop offset="50%" stop-color="#fb923c"/><stop offset="100%" stop-color="#0369a1"/></linearGradient></defs>
+            <rect width="640" height="360" fill="url(#g-mr)"/>
+            <circle cx="320" cy="165" r="52" fill="#fef08a" opacity="0.88"/>
+            <rect y="205" width="640" height="155" fill="#0284c7" opacity="0.8"/>
+            <path d="M180 220 L215 140 L235 220 Z" fill="#ffffff" opacity="0.85"/><path d="M410 225 L438 155 L455 225 Z" fill="#ffffff" opacity="0.75"/>
+          </svg>`,
+        waterfront: `
+          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full">
+            <defs><linearGradient id="g-wf" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f766e"/><stop offset="55%" stop-color="#0284c7"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs>
+            <rect width="640" height="360" fill="url(#g-wf)"/>
+            <path d="M90 230 Q220 110 350 230 Q470 130 570 230 Z" fill="#f8fafc" opacity="0.28"/>
+            <rect y="230" width="640" height="130" fill="#0369a1" opacity="0.7"/>
+          </svg>`,
+        island: `
+          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full">
+            <defs><linearGradient id="g-is" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0284c7"/><stop offset="55%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#0f766e"/></linearGradient></defs>
+            <rect width="640" height="360" fill="url(#g-is)"/>
+            <ellipse cx="320" cy="245" rx="230" ry="62" fill="#10b981" opacity="0.78"/>
+            <circle cx="515" cy="78" r="38" fill="#fde68a" opacity="0.88"/>
+          </svg>`,
+        mosque: `
+          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full">
+            <defs><linearGradient id="g-ms" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#92400e"/><stop offset="55%" stop-color="#d97706"/><stop offset="100%" stop-color="#451a03"/></linearGradient></defs>
+            <rect width="640" height="360" fill="url(#g-ms)"/>
+            <path d="M210 250 Q320 95 430 250 Z" fill="#fef3c7" opacity="0.35"/>
+            <rect x="470" y="95" width="24" height="175" rx="6" fill="#fde68a" opacity="0.45"/>
+            <rect x="146" y="115" width="24" height="155" rx="6" fill="#fde68a" opacity="0.45"/>
+          </svg>`,
+        food_rice: `
+          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full">
+            <defs><linearGradient id="g-fr" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#92400e"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs>
+            <rect width="640" height="360" fill="url(#g-fr)"/>
+            <ellipse cx="320" cy="195" rx="165" ry="95" fill="#fef3c7" opacity="0.28"/><ellipse cx="320" cy="185" rx="125" ry="70" fill="#fbbf24" opacity="0.45"/>
+          </svg>`,
+        food_grill: `
+          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full">
+            <defs><linearGradient id="g-fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7c2d12"/><stop offset="100%" stop-color="#ea580c"/></linearGradient></defs>
+            <rect width="640" height="360" fill="url(#g-fg)"/>
+            <circle cx="320" cy="180" r="110" fill="#fed7aa" opacity="0.22"/>
+          </svg>`,
+        food_fish: `
+          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full">
+            <defs><linearGradient id="g-ff" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#115e59"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs>
+            <rect width="640" height="360" fill="url(#g-ff)"/>
+            <ellipse cx="320" cy="185" rx="145" ry="78" fill="#ccfbf1" opacity="0.24"/>
+          </svg>`,
+        food_sweet: `
+          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full">
+            <defs><linearGradient id="g-fs" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#78350f"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs>
+            <rect width="640" height="360" fill="url(#g-fs)"/>
+            <circle cx="265" cy="175" r="44" fill="#fde68a" opacity="0.32"/><circle cx="345" cy="190" r="48" fill="#fef08a" opacity="0.28"/><circle cx="395" cy="150" r="36" fill="#fde68a" opacity="0.25"/>
+          </svg>`,
+        food_pinoy: `
+          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full">
+            <defs><linearGradient id="g-fp" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#9f1239"/><stop offset="100%" stop-color="#e11d48"/></linearGradient></defs>
+            <rect width="640" height="360" fill="url(#g-fp)"/>
+            <circle cx="320" cy="185" r="115" fill="#ffe4e6" opacity="0.22"/>
+          </svg>`
+      };
+      return themes[theme] || themes.park;
+    }
+
+    function formatPhp(kwd) {
+      const val = Math.round(Number(kwd) * state.kwdToPhp);
+      return `₱${val.toLocaleString('en-PH')}`;
+    }
+
+    function formatKwd(kwd) {
+      return `${Number(kwd).toFixed(2)} KWD`;
+    }
+
+    function formatKwdRangePhp(minKwd, maxKwd) {
+      return {
+        kwd: `${minKwd.toFixed(2)}–${maxKwd.toFixed(2)} KWD`,
+        php: `${formatPhp(minKwd)}–${formatPhp(maxKwd)}`
+      };
+    }
+
+    function haversineKm(lat1, lng1, lat2, lng2) {
+      const toRad = d => (d * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function formatDistance(km) {
+      if (km < 1) return `${Math.round(km * 1000)} m`;
+      return `${km.toFixed(1)} km`;
+    }
+
+    function distanceBadgeHtml(lat, lng) {
+      if (!state.userCoords) return '';
+      const km = haversineKm(state.userCoords.lat, state.userCoords.lng, lat, lng);
+      return `
+        <span class="px-2 py-0.5 rounded-full bg-white/95 text-sky-700 font-mono-clock text-[11px] font-bold shadow shrink-0">
+          🧭 ${formatDistance(km)}
+        </span>
+      `;
+    }
+
+    function updateClocks() {
+      const now = new Date();
+      try {
+        const kw = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Asia/Kuwait', hour: 'numeric', minute: '2-digit', hour12: true
+        }).format(now);
+        const ph = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Asia/Manila', hour: 'numeric', minute: '2-digit', hour12: true
+        }).format(now);
+        document.getElementById('clock-kw').textContent = kw;
+        document.getElementById('clock-ph').textContent = ph;
+      } catch (e) {
+        // Fallback if Intl timezone fails
+      }
+    }
+
+    function updateNetworkStatus() {
+      const dot = document.getElementById('network-dot');
+      const text = document.getElementById('network-text');
+      if (!dot || !text) return;
+      const online = navigator.onLine;
+      dot.className = `w-2 h-2 rounded-full ${online ? 'bg-emerald-500' : 'bg-rose-500'}`;
+      text.textContent = online ? 'Online' : 'Offline';
+      if (!online) showToast('Offline mode: saved phrasebook at mga lugar ay available pa rin.');
+    }
+
+    async function fetchLiveExchangeRate() {
+      try {
+        const res = await fetch('https://open.er-api.com/v6/latest/KWD');
+        const data = await res.json();
+        if (data && data.rates && typeof data.rates.PHP === 'number' && data.rates.PHP > 50) {
+          state.kwdToPhp = data.rates.PHP;
+          state.rateLive = true;
+          state.rateUpdatedAt = new Date();
+          updateRateDisplays();
+          renderPlaces();
+          renderFood();
+          if (state.activeRoute) {
+            startDirections(
+              state.activeRoute.id,
+              state.activeRoute.lat,
+              state.activeRoute.lng,
+              state.activeRoute.name,
+              state.activeRoute.mode,
+              true
+            );
+          }
+        }
+      } catch (e) {
+        state.rateLive = false;
+        updateRateDisplays();
+      }
+    }
+
+    function updateRateDisplays() {
+      const rounded = Math.round(state.kwdToPhp);
+      const exact = state.kwdToPhp.toFixed(2);
+      const headerTxt = document.getElementById('header-rate-text');
+      const foodNote = document.getElementById('food-rate-note');
+      const menuRate = document.getElementById('menu-modal-rate');
+      if (headerTxt) headerTxt.textContent = `1 KWD ≈ ₱${rounded}`;
+      if (foodNote) {
+        const updated = state.rateUpdatedAt
+          ? ` • updated ${state.rateUpdatedAt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`
+          : '';
+        foodNote.textContent = `${state.rateLive ? 'Live rate' : 'Est. rate'}: 1 KWD ≈ ₱${exact}${updated} • Approximate only.`;
+      }
+      if (menuRate) menuRate.textContent = `1 KWD ≈ ₱${rounded}`;
+      updateQuickConverter();
+    }
+
+    function updateQuickConverter() {
+      const inp = document.getElementById('calc-kwd');
+      const out = document.getElementById('calc-php');
+      if (!inp || !out) return;
+      const val = parseFloat(inp.value);
+      out.textContent = Number.isFinite(val) && val >= 0 ? formatPhp(val) : '₱0';
+    }
+
+    // =========================================================================
+    // 7. INTERACTIVE OPENFREEMAP (MAPLIBRE GL JS IN ISOLATED SRCDOC IFRAME)
+    // =========================================================================
+    function buildMapIframeHtml() {
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"><\/script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; font-family: Inter, system-ui, sans-serif; }
+    .pin-place {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: #059669; color: #fff; border: 2.5px solid #fff;
+      font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.32); cursor: pointer; transition: transform 0.15s ease;
+    }
+    .pin-place:hover { transform: scale(1.12); }
+    .pin-food {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: #d97706; color: #fff; border: 2.5px solid #fff;
+      font-size: 13px; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.3); cursor: pointer; transition: transform 0.15s ease;
+    }
+    .pin-food:hover { transform: scale(1.12); }
+    .pin-user {
+      width: 18px; height: 18px; border-radius: 50%;
+      background: #0284c7; border: 3px solid #fff;
+      box-shadow: 0 0 0 6px rgba(2,132,199,0.28), 0 3px 10px rgba(0,0,0,0.35);
+      animation: pulseUser 2s infinite;
+    }
+    @keyframes pulseUser {
+      0%, 100% { box-shadow: 0 0 0 5px rgba(2,132,199,0.35); }
+      50% { box-shadow: 0 0 0 12px rgba(2,132,199,0.05); }
+    }
+    .popup-box { padding: 2px 2px 4px; min-width: 175px; }
+    .popup-title { font-weight: 800; font-size: 13px; color: #0f172a; margin-bottom: 2px; }
+    .popup-sub { font-size: 11px; color: #64748b; margin-bottom: 8px; }
+    .popup-btn {
+      width: 100%; border: 0; border-radius: 8px; padding: 7px 10px;
+      background: #059669; color: #fff; font-weight: 700; font-size: 12px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .popup-btn:hover { background: #047857; }
+    .maplibregl-popup-content { border-radius: 14px !important; padding: 10px 12px !important; box-shadow: 0 10px 25px rgba(15,23,42,0.18) !important; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <script>
+    (function () {
+      let map = null;
+      let markers = [];
+      let userMarker = null;
+      let currentRouteGeo = null;
+      let dashAnimFrame = null;
+      let dashStep = 0;
+
+      const DASH_SEQ = [
+        [0, 4, 3], [0.5, 4, 2.5], [1, 4, 2], [1.5, 4, 1.5],
+        [2, 4, 1], [2.5, 4, 0.5], [3, 4, 0], [0, 0.5, 3, 3.5],
+        [0, 1, 3, 3], [0, 1.5, 3, 2.5], [0, 2, 3, 2], [0, 2.5, 3, 1.5],
+        [0, 3, 3, 1], [0, 3.5, 3, 0.5]
+      ];
+
+      function escHtml(s) {
+        return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]);
+      }
+
+      function init() {
+        try {
+          map = new maplibregl.Map({
+            container: 'map',
+            style: '${MAP_STYLES.liberty}',
+            center: [48.025, 29.355],
+            zoom: 11.4,
+            attributionControl: true
+          });
+          map.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'top-right');
+
+          map.on('load', function () {
+            window.parent.postMessage({ type: 'mapReady' }, '*');
+          });
+
+          map.on('style.load', function () {
+            if (currentRouteGeo) {
+              applyRouteLayer(currentRouteGeo);
+            }
+          });
+        } catch (err) {
+          document.body.innerHTML = '<div style="padding:20px;font-size:13px;color:#475569;">Map loading issue: ' + escHtml(err.message) + '</div>';
+        }
+      }
+
+      function clearMarkers() {
+        markers.forEach(m => m.marker.remove());
+        markers = [];
+      }
+
+      function renderPins(places, restaurants, userCoords) {
+        if (!map) return;
+        clearMarkers();
+
+        places.forEach(p => {
+          const el = document.createElement('div');
+          el.className = 'pin-place';
+          el.textContent = p.num;
+
+          const popupEl = document.createElement('div');
+          popupEl.className = 'popup-box';
+          popupEl.innerHTML =
+            '<div class="popup-title">' + escHtml(p.name) + '</div>' +
+            '<div class="popup-sub">' + escHtml(p.area) + ' • ' + escHtml(p.feeText) + '</div>' +
+            '<button class="popup-btn">🧭 Get Directions</button>';
+          popupEl.querySelector('.popup-btn').addEventListener('click', function () {
+            window.parent.postMessage({ type: 'requestDirections', id: p.id, lat: p.lat, lng: p.lng, name: p.name }, '*');
+          });
+
+          const popup = new maplibregl.Popup({ offset: 22 }).setDOMContent(popupEl);
+          const marker = new maplibregl.Marker({ element: el })
+            .setLngLat([p.lng, p.lat])
+            .setPopup(popup)
+            .addTo(map);
+
+          el.addEventListener('click', function () {
+            window.parent.postMessage({ type: 'markerSelected', id: p.id }, '*');
+          });
+
+          markers.push({ id: p.id, marker, popup, lat: p.lat, lng: p.lng });
+        });
+
+        restaurants.forEach(r => {
+          const el = document.createElement('div');
+          el.className = 'pin-food';
+          el.textContent = '🍽️';
+
+          const popupEl = document.createElement('div');
+          popupEl.className = 'popup-box';
+          popupEl.innerHTML =
+            '<div class="popup-title">' + escHtml(r.name) + '</div>' +
+            '<div class="popup-sub">' + escHtml(r.area) + ' • ' + escHtml(r.priceText) + '</div>' +
+            '<button class="popup-btn">🧭 Get Directions</button>';
+          popupEl.querySelector('.popup-btn').addEventListener('click', function () {
+            window.parent.postMessage({ type: 'requestDirections', id: r.id, lat: r.lat, lng: r.lng, name: r.name }, '*');
+          });
+
+          const popup = new maplibregl.Popup({ offset: 20 }).setDOMContent(popupEl);
+          const marker = new maplibregl.Marker({ element: el })
+            .setLngLat([r.lng, r.lat])
+            .setPopup(popup)
+            .addTo(map);
+
+          markers.push({ id: r.id, marker, popup, lat: r.lat, lng: r.lng });
+        });
+
+        setUserPin(userCoords);
+      }
+
+      function setUserPin(coords) {
+        if (!map || !coords) return;
+        if (userMarker) userMarker.remove();
+        const el = document.createElement('div');
+        el.className = 'pin-user';
+        const popup = new maplibregl.Popup({ offset: 16 }).setHTML(
+          '<div class="popup-title">📍 Starting Point (Ikaw)</div><div class="popup-sub">' + escHtml(coords.label || 'Your Location') + '</div>'
+        );
+        userMarker = new maplibregl.Marker({ element: el })
+          .setLngLat([coords.lng, coords.lat])
+          .setPopup(popup)
+          .addTo(map);
+      }
+
+      function stopDashAnim() {
+        if (dashAnimFrame) {
+          cancelAnimationFrame(dashAnimFrame);
+          dashAnimFrame = null;
+        }
+      }
+
+      function applyRouteLayer(geojson) {
+        if (!map || !map.isStyleLoaded()) return;
+        stopDashAnim();
+
+        if (map.getLayer('route-dash')) map.removeLayer('route-dash');
+        if (map.getLayer('route-base')) map.removeLayer('route-base');
+        if (map.getLayer('route-glow')) map.removeLayer('route-glow');
+        if (map.getSource('route-src')) map.removeSource('route-src');
+
+        map.addSource('route-src', { type: 'geojson', data: geojson });
+
+        // Outer soft glow
+        map.addLayer({
+          id: 'route-glow',
+          type: 'line',
+          source: 'route-src',
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: { 'line-color': '#10b981', 'line-width': 11, 'line-opacity': 0.25 }
+        });
+
+        // Main solid emerald route line
+        map.addLayer({
+          id: 'route-base',
+          type: 'line',
+          source: 'route-src',
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: { 'line-color': '#059669', 'line-width': 5.5, 'line-opacity': 0.92 }
+        });
+
+        // Animated marching-dash directional indicator overlay
+        map.addLayer({
+          id: 'route-dash',
+          type: 'line',
+          source: 'route-src',
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: { 'line-color': '#ffffff', 'line-width': 3, 'line-dasharray': [0, 4, 3], 'line-opacity': 0.95 }
+        });
+
+        let lastTs = 0;
+        function animateDash(ts) {
+          if (!map || !map.getLayer('route-dash')) return;
+          if (ts - lastTs > 95) {
+            lastTs = ts;
+            dashStep = (dashStep + 1) % DASH_SEQ.length;
+            try {
+              map.setPaintProperty('route-dash', 'line-dasharray', DASH_SEQ[dashStep]);
+            } catch (e) {}
+          }
+          dashAnimFrame = requestAnimationFrame(animateDash);
+        }
+        dashAnimFrame = requestAnimationFrame(animateDash);
+      }
+
+      function clearRoute() {
+        currentRouteGeo = null;
+        stopDashAnim();
+        if (!map) return;
+        if (map.getLayer('route-dash')) map.removeLayer('route-dash');
+        if (map.getLayer('route-base')) map.removeLayer('route-base');
+        if (map.getLayer('route-glow')) map.removeLayer('route-glow');
+        if (map.getSource('route-src')) map.removeSource('route-src');
+      }
+
+      window.addEventListener('message', function (ev) {
+        const msg = ev.data;
+        if (!msg || !map) return;
+
+        if (msg.type === 'renderPins') {
+          renderPins(msg.places, msg.restaurants, msg.userCoords);
+        } else if (msg.type === 'setUserPin') {
+          setUserPin(msg.userCoords);
+        } else if (msg.type === 'setStyle') {
+          map.setStyle(msg.url);
+        } else if (msg.type === 'focusMarker') {
+          map.flyTo({ center: [msg.lng, msg.lat], zoom: 14.5, essential: true });
+          markers.forEach(m => {
+            if (m.id === msg.id) {
+              m.popup.addTo(map);
+              m.popup.setLngLat([m.lng, m.lat]);
+            } else {
+              m.popup.remove();
+            }
+          });
+        } else if (msg.type === 'drawRoute') {
+          currentRouteGeo = msg.geojson;
+          if (map.isStyleLoaded()) applyRouteLayer(currentRouteGeo);
+          const coords = msg.geojson.geometry.coordinates;
+          if (coords && coords.length >= 2) {
+            const bounds = new maplibregl.LngLatBounds(coords[0], coords[0]);
+            coords.forEach(c => bounds.extend(c));
+            map.fitBounds(bounds, { padding: 55, maxZoom: 15, duration: 750 });
+          }
+        } else if (msg.type === 'clearRoute') {
+          clearRoute();
+        } else if (msg.type === 'resize') {
+          map.resize();
+        }
+      });
+
+      init();
+    })();
+  <\/script>
+</body>
+</html>`;
+    }
+
+    function postToMap(payload) {
+      const iframe = document.getElementById('kuwait-map-frame');
+      if (!iframe || !iframe.contentWindow) return;
+      if (!state.mapReady) {
+        pendingMapQueue.push(payload);
+        return;
+      }
+      iframe.contentWindow.postMessage(payload, '*');
+    }
+
+    function syncMapPins() {
+      const placePins = PLACES.map(p => ({
+        id: p.id, num: p.num, name: p.name, area: p.area, lat: p.lat, lng: p.lng,
+        feeText: p.priceLabel || (p.isFree ? 'Libre (0 KWD • ₱0)' : `${formatKwd(p.feeKwd)} • ${formatPhp(p.feeKwd)}`)
+      }));
+      const restPins = RESTAURANTS.map(r => {
+        const pr = formatKwdRangePhp(r.minKwd, r.maxKwd);
+        return {
+          id: r.id, name: r.name, area: r.area, lat: r.lat, lng: r.lng,
+          priceText: `${pr.kwd} (${pr.php})`
+        };
+      });
+      postToMap({
+        type: 'renderPins',
+        places: placePins,
+        restaurants: restPins,
+        userCoords: { ...state.userCoords, label: state.userStartLabel }
+      });
+    }
+
+    function initMap() {
+      const iframe = document.getElementById('kuwait-map-frame');
+      if (!iframe) return;
+      iframe.srcdoc = buildMapIframeHtml();
+
+      window.addEventListener('message', ev => {
+        const msg = ev.data;
+        if (!msg || !msg.type) return;
+        if (msg.type === 'mapReady') {
+          state.mapReady = true;
+          syncMapPins();
+          while (pendingMapQueue.length) {
+            iframe.contentWindow.postMessage(pendingMapQueue.shift(), '*');
+          }
+        } else if (msg.type === 'markerSelected') {
+          highlightPlaceCard(msg.id);
+        } else if (msg.type === 'requestDirections') {
+          startDirections(msg.id, msg.lat, msg.lng, msg.name, 'driving');
+        }
+      });
+    }
+
+    function highlightPlaceCard(id) {
+      state.activeMarkerId = id;
+      document.querySelectorAll('.place-card').forEach(el => {
+        el.classList.toggle('card-active', el.id === `card-${id}`);
+      });
+    }
+
+    // =========================================================================
+    // 8. AUTO LOCATION DETECTION & IN-APP TURN-BY-TURN DIRECTIONS (OSRM)
+    // =========================================================================
+    function updateUserLocUI() {
+      const statusEl = document.getElementById('user-loc-status');
+      const selectEl = document.getElementById('start-point-select');
+      if (statusEl) statusEl.textContent = state.userStartLabel;
+      if (selectEl) selectEl.value = state.userStartKey;
+      postToMap({
+        type: 'setUserPin',
+        userCoords: { ...state.userCoords, label: state.userStartLabel }
+      });
+    }
+
+    function setStartingPreset(key, silent = false) {
+      const preset = STARTING_POINTS[key] || STARTING_POINTS.salmiya;
+      state.userStartKey = key;
+      state.userCoords = { lat: preset.lat, lng: preset.lng };
+      state.userStartLabel = `${preset.label} (Kuwait)`;
+      updateUserLocUI();
+      renderPlaces();
+      renderFood();
+      if (state.activeRoute) {
+        startDirections(
+          state.activeRoute.id,
+          state.activeRoute.lat,
+          state.activeRoute.lng,
+          state.activeRoute.name,
+          state.activeRoute.mode,
+          true
+        );
+      }
+      if (!silent) showToast(`Starting point set to ${preset.label}`);
+    }
+
+    function detectLocation(silent = false) {
+      const btnLabel = document.getElementById('gps-label');
+      if (!navigator.geolocation) {
+        if (btnLabel) btnLabel.textContent = 'Gamitin ang lokasyon ko';
+        setStartingPreset('salmiya', true);
+        if (!silent) showToast('Hindi available ang GPS; Salmiya Center ang gagamiting panimulang lugar.');
+        return;
+      }
+
+      if (btnLabel) btnLabel.textContent = 'Kinukuha...';
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          if (btnLabel) btnLabel.textContent = 'Gamitin ang lokasyon ko';
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const isInsideKuwait = lat >= 28.4 && lat <= 30.2 && lng >= 46.5 && lng <= 48.6;
+
+          if (isInsideKuwait) {
+            state.userStartKey = 'gps';
+            state.userCoords = { lat, lng };
+            state.userStartLabel = 'Kasalukuyang lokasyon (GPS)';
+            updateUserLocUI();
+            renderPlaces();
+            renderFood();
+            if (!silent) showToast('Nagamit na ang kasalukuyan mong lokasyon.');
+            if (state.activeRoute) {
+              startDirections(
+                state.activeRoute.id,
+                state.activeRoute.lat,
+                state.activeRoute.lng,
+                state.activeRoute.name,
+                state.activeRoute.mode,
+                true
+              );
+            }
+          } else {
+            // Outside Kuwait (e.g., family testing from Philippines): use a Kuwait preset so routes remain useful
+            state.userStartKey = 'salmiya';
+            state.userCoords = { lat: STARTING_POINTS.salmiya.lat, lng: STARTING_POINTS.salmiya.lng };
+            state.userStartLabel = 'Salmiya Center (GPS nasa labas ng Kuwait)';
+            updateUserLocUI();
+            renderPlaces();
+            renderFood();
+            if (!silent) showToast('Nasa labas ka ng Kuwait; Salmiya Center ang gagamiting panimulang lugar.');
+          }
+        },
+        () => {
+          if (btnLabel) btnLabel.textContent = 'Gamitin ang lokasyon ko';
+          state.userStartKey = 'salmiya';
+          state.userCoords = { lat: STARTING_POINTS.salmiya.lat, lng: STARTING_POINTS.salmiya.lng };
+          state.userStartLabel = 'Salmiya Center (Puwedeng palitan sa kanan)';
+          updateUserLocUI();
+          renderPlaces();
+          renderFood();
+          if (!silent) showToast('Hindi pinayagan ang GPS; Salmiya Center ang gagamiting panimulang lugar.');
+        },
+        { enableHighAccuracy: true, timeout: 6500, maximumAge: 60000 }
+      );
+    }
+
+    function translateManeuverToTagalog(step) {
+      const m = step.maneuver || {};
+      const type = m.type || '';
+      const mod = m.modifier || '';
+      const road = step.name ? `sa ${step.name}` : 'sa daan';
+
+      if (type === 'depart') return { icon: '🚦', text: `Magsimula at dumiretso ${road}` };
+      if (type === 'arrive') return { icon: '🏁', text: 'Nakarating ka na sa iyong pupuntahan!' };
+      if (type === 'roundabout' || type === 'rotary') {
+        const exitTxt = m.exit ? `labas #${m.exit}` : 'tamang labasan';
+        return { icon: '🔄', text: `Umikot sa roundabout at lumabas sa ${exitTxt} (${step.name || 'diretso'})` };
+      }
+      if (mod.includes('uturn')) return { icon: '↩️', text: `Mag-U-turn ${road}` };
+      if (mod.includes('left')) return { icon: '⬅️', text: `Kumaliwa ${road}` };
+      if (mod.includes('right')) return { icon: '➡️', text: `Kumanan ${road}` };
+      return { icon: '⬆️', text: `Dumiretso lang ${road}` };
+    }
+
+    async function startDirections(id, destLat, destLng, destName, mode = 'driving', silentScroll = false) {
+      // Switch to Map tab if triggered from Foods tab or Menu modal
+      if (state.activeTab !== 'places') {
+        switchTab('places');
+      }
+
+      state.activeRoute = { id, lat: destLat, lng: destLng, name: destName, mode };
+      highlightPlaceCard(id);
+
+      const panel = document.getElementById('directions-panel');
+      const titleEl = document.getElementById('dir-title');
+      const distEl = document.getElementById('dir-distance');
+      const durEl = document.getElementById('dir-duration');
+      const taxiEl = document.getElementById('dir-taxi');
+      const stepsEl = document.getElementById('dir-steps');
+
+      // Highlight active mode toggle button
+      document.querySelectorAll('.dir-mode-btn').forEach(btn => {
+        const isCurrent = btn.dataset.mode === mode;
+        btn.className = isCurrent
+          ? 'dir-mode-btn px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white transition'
+          : 'dir-mode-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      });
+
+      panel.classList.remove('hidden');
+      titleEl.textContent = `${state.userStartLabel.split(' (')[0]} → ${destName}`;
+      distEl.textContent = '...';
+      durEl.textContent = '...';
+      taxiEl.textContent = '...';
+      stepsEl.innerHTML = '<div class="p-3 text-xs text-slate-500">Kinakalkula ang pinakamabilis na ruta sa mapa...</div>';
+
+      if (!silentScroll) {
+        document.getElementById('map-wrapper').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      const startLat = state.userCoords.lat;
+      const startLng = state.userCoords.lng;
+
+      try {
+        const profile = mode === 'foot' ? 'foot' : 'driving';
+        const url = `https://router.project-osrm.org/route/v1/${profile}/${startLng},${startLat};${destLng},${destLat}?overview=full&geometries=geojson&steps=true`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('OSRM unavailable');
+        const data = await res.json();
+        if (!data.routes || !data.routes.length) throw new Error('No route found');
+
+        const route = data.routes[0];
+        const distKm = route.distance / 1000;
+        const durMin = Math.max(1, Math.round(route.duration / 60));
+
+        // Draw animated indicator route line on OpenFreeMap
+        postToMap({
+          type: 'drawRoute',
+          geojson: { type: 'Feature', properties: {}, geometry: route.geometry }
+        });
+
+        // Estimate Kuwait taxi fare (approx 0.50 KWD base + 0.20 KWD/km, min 1.00 KWD)
+        const estKwd = Math.max(1.0, Math.round((0.5 + distKm * 0.22) * 4) / 4);
+        distEl.textContent = formatDistance(distKm);
+        durEl.textContent = `${durMin} min`;
+        taxiEl.textContent = mode === 'foot'
+          ? 'Libre (Lakad)'
+          : `~${estKwd.toFixed(2)} KWD (${formatPhp(estKwd)})`;
+
+        // Render Tagalog turn-by-turn steps
+        const legs = route.legs && route.legs[0] && route.legs[0].steps ? route.legs[0].steps : [];
+        if (legs.length > 0) {
+          stepsEl.innerHTML = legs.map((st, idx) => {
+            const tr = translateManeuverToTagalog(st);
+            const segDist = st.distance > 0 ? formatDistance(st.distance / 1000) : '';
+            return `
+              <div class="px-3 py-2.5 flex items-start justify-between gap-2 text-xs sm:text-sm">
+                <div class="flex items-start gap-2 min-w-0">
+                  <span class="shrink-0">${tr.icon}</span>
+                  <span class="text-slate-800 font-medium">${idx + 1}. ${esc(tr.text)}</span>
+                </div>
+                ${segDist ? `<span class="font-mono-clock text-[11px] font-bold text-slate-400 shrink-0">${esc(segDist)}</span>` : ''}
+              </div>
+            `;
+          }).join('');
+        } else {
+          stepsEl.innerHTML = '<div class="p-3 text-xs text-slate-600">Sundan ang berdeng indicator line sa mapa patungo sa destinasyon.</div>';
+        }
+      } catch (err) {
+        // Fallback direct indicator line when routing server is offline
+        const directKm = haversineKm(startLat, startLng, destLat, destLng);
+        const speedKmh = mode === 'foot' ? 4.5 : 32;
+        const estMin = Math.max(2, Math.round((directKm / speedKmh) * 60));
+        const estKwd = Math.max(1.0, Math.round((0.5 + directKm * 0.25) * 4) / 4);
+
+        postToMap({
+          type: 'drawRoute',
+          geojson: {
+            type: 'Feature',
+            properties: {},
+            geometry: {
+              type: 'LineString',
+              coordinates: [[startLng, startLat], [destLng, destLat]]
+            }
+          }
+        });
+
+        distEl.textContent = `~${formatDistance(directKm)}`;
+        durEl.textContent = `~${estMin} min`;
+        taxiEl.textContent = mode === 'foot'
+          ? 'Libre (Lakad)'
+          : `~${estKwd.toFixed(2)} KWD (${formatPhp(estKwd)})`;
+
+        const ns = destLat >= startLat ? 'Hilaga (North)' : 'Timog (South)';
+        const ew = destLng >= startLng ? 'Silangan (East)' : 'Kanluran (West)';
+        stepsEl.innerHTML = `
+          <div class="p-3 text-xs sm:text-sm text-slate-700 space-y-1">
+            <div>🧭 Sundan ang berdeng animated line sa mapa patungong <strong>${esc(destName)}</strong> (${ns}-${ew}).</div>
+            <div class="text-xs text-slate-500">Tip: Ipakita ang pangalan na "<strong>${esc(destName)}</strong>" sa taxi driver sa Kuwait.</div>
+          </div>
+        `;
+      }
+    }
+
+    function clearActiveRoute() {
+      state.activeRoute = null;
+      document.getElementById('directions-panel').classList.add('hidden');
+      postToMap({ type: 'clearRoute' });
+    }
+
+    // =========================================================================
+    // 9. RENDER TAB 1: PLACES GRID
+    // =========================================================================
+    function renderPlaces() {
+      const grid = document.getElementById('places-grid');
+      if (!grid) return;
+
+      let list = [...PLACES];
+      if (state.placeFilter === 'free') {
+        list = list.filter(p => p.isFree);
+      } else if (state.placeFilter === 'Kuwait City' || state.placeFilter === 'Salmiya') {
+        list = list.filter(p => p.area === state.placeFilter);
+      } else if (state.placeFilter === 'parks' || state.placeFilter === 'malls' || state.placeFilter === 'culture') {
+        list = list.filter(p => p.category === state.placeFilter);
+      } else if (state.placeFilter === 'favorites') {
+        list = list.filter(p => state.favoritePlaces.includes(p.id));
+      }
+
+      if (state.placeSearch) {
+        const query = state.placeSearch.toLowerCase();
+        list = list.filter(p =>
+          p.name.toLowerCase().includes(query) ||
+          p.area.toLowerCase().includes(query) ||
+          p.tip.toLowerCase().includes(query) ||
+          getCommuteHint(p).toLowerCase().includes(query)
+        );
+      }
+
+      if (state.userCoords) {
+        list.sort((a, b) =>
+          haversineKm(state.userCoords.lat, state.userCoords.lng, a.lat, a.lng) -
+          haversineKm(state.userCoords.lat, state.userCoords.lng, b.lat, b.lng)
+        );
+      }
+
+      grid.innerHTML = list.map(p => {
+        const isActive = state.activeMarkerId === p.id;
+        const { primary, backup } = getItemPhotos(p);
+        const feeBadge = p.priceLabel || (p.isFree
+          ? 'Libre (0 KWD • ₱0)'
+          : `${formatKwd(p.feeKwd)} • ${formatPhp(p.feeKwd)}`);
+        const isFavorite = state.favoritePlaces.includes(p.id);
+        const commute = getCommuteHint(p);
+
+        return `
+          <article id="card-${p.id}" class="place-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between transition ${isActive ? 'card-active' : ''}">
+            <!-- Place Photo Header -->
+            <div class="relative h-48 bg-slate-800 overflow-hidden">
+              ${renderCardArtBackdrop(p.artTheme)}
+              <img src="${esc(primary)}" data-backup="${esc(backup)}" alt="${esc(p.name)}"
+                loading="lazy" decoding="async" fetchpriority="low"
+                referrerpolicy="no-referrer"
+                onload="this.classList.remove('opacity-0')"
+                onerror="window.__onCardImgError(this)"
+                class="card-photo relative z-[1] w-full h-full object-cover opacity-0" />
+              <div class="absolute inset-0 z-[2] bg-gradient-to-t from-slate-950/75 via-slate-950/10 to-slate-900/20"></div>
+
+              <span class="absolute top-3 left-3 z-[3] w-8 h-8 rounded-full bg-emerald-600 text-white font-extrabold text-xs flex items-center justify-center border-2 border-white shadow">
+                ${p.num}
+              </span>
+
+              <button type="button" data-favorite-place="${p.id}" aria-label="${isFavorite ? 'Remove place from favorites' : 'Save place to favorites'}"
+                aria-pressed="${isFavorite}"
+                class="favorite-place-btn absolute top-12 left-3 z-[4] w-8 h-8 rounded-full bg-white/95 ${isFavorite ? 'text-amber-500' : 'text-slate-500'} border border-white shadow flex items-center justify-center">
+                ${isFavorite ? '★' : '☆'}
+              </button>
+
+              <span class="absolute top-3 right-3 z-[3] px-2.5 py-1 rounded-full text-[11px] font-bold shadow-sm ${
+                p.isFree ? 'bg-emerald-600/90 text-white' : 'bg-slate-900/85 text-amber-300'
+              }">
+                ${esc(feeBadge)}
+              </span>
+
+              <div class="absolute bottom-2.5 left-3 right-3 z-[3] flex items-end justify-between gap-2">
+                <div class="min-w-0">
+                  <h3 class="text-base font-extrabold text-white truncate">${esc(p.name)}</h3>
+                  <div class="text-xs font-semibold text-slate-200">${esc(p.area)}</div>
+                </div>
+                ${distanceBadgeHtml(p.lat, p.lng)}
+              </div>
+            </div>
+
+            <!-- Place Body & Actions -->
+            <div class="p-4 flex-1 flex flex-col justify-between">
+              <div>
+                <p class="text-sm text-slate-600 leading-relaxed">💡 ${esc(p.tip)}</p>
+                <div class="commute-hint mt-3 px-3 py-2 rounded-xl bg-sky-50 border border-sky-100 text-xs text-sky-800">
+                  <span class="font-extrabold">🚌 Sasakyan:</span> ${esc(commute)}
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2.5">
+                <button data-focus-id="${p.id}" data-lat="${p.lat}" data-lng="${p.lng}"
+                  class="btn-focus-map flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+                  <span>📍</span>
+                  <span>Ipakita sa mapa</span>
+                </button>
+                <button data-dir-id="${p.id}" data-dir-lat="${p.lat}" data-dir-lng="${p.lng}" data-dir-name="${esc(p.name)}"
+                  class="btn-get-directions flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition">
+                  <span>🧭</span>
+                  <span>Kunin ang ruta</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 10. RENDER TAB 2: FOODS, RESTAURANTS & INTERACTIVE MENUS (KWD + PHP)
+    // =========================================================================
+    function renderFood() {
+      // Section A: Must-Try Halal Kuwaiti Dishes with Photos, Audio & KWD/PHP Prices
+      document.getElementById('dishes-grid').innerHTML = DISHES.map(d => {
+        const { primary, backup } = getItemPhotos(d);
+        const priceObj = formatKwdRangePhp(d.minKwd, d.maxKwd);
+
+        return `
+          <article class="restaurant-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between">
+            <div class="relative h-40 bg-slate-800 overflow-hidden">
+              ${renderCardArtBackdrop(d.artTheme)}
+              <img src="${esc(primary)}" data-backup="${esc(backup)}" alt="${esc(d.name)}"
+                loading="lazy" decoding="async" fetchpriority="low"
+                referrerpolicy="no-referrer"
+                onload="this.classList.remove('opacity-0')"
+                onerror="window.__onCardImgError(this)"
+                class="card-photo relative z-[1] w-full h-full object-cover opacity-0" />
+              <div class="absolute inset-0 z-[2] bg-gradient-to-t from-slate-950/75 via-transparent to-slate-900/15"></div>
+              <button data-speak-dish="${esc(d.ar)}"
+                class="btn-speak-dish absolute top-2.5 right-2.5 z-[3] w-9 h-9 rounded-xl bg-white/95 hover:bg-emerald-50 text-emerald-700 shadow flex items-center justify-center text-sm transition active:scale-95"
+                title="Pronounce dish name">
+                🔊
+              </button>
+              <div class="absolute bottom-2 left-3 right-3 z-[3] text-white flex items-end justify-between gap-2">
+                <h3 class="text-sm sm:text-base font-extrabold leading-snug">${d.emoji} ${esc(d.name)}</h3>
+                <span dir="rtl" class="text-xs font-bold text-amber-300 shrink-0">${esc(d.ar)}</span>
+              </div>
+            </div>
+
+            <div class="p-4 flex-1 flex flex-col justify-between">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs mb-2">
+                  <span class="font-semibold text-slate-500">Bigkas: <span class="text-slate-800">${esc(d.phonetic)}</span></span>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 bg-amber-50 border border-amber-100 rounded-xl px-2.5 py-1.5 mb-2.5">
+                  <span class="font-mono-clock text-xs font-extrabold text-amber-800">${esc(priceObj.kwd)}</span>
+                  <span class="font-mono-clock text-xs font-extrabold text-emerald-700">≈ ${esc(priceObj.php)}</span>
+                </div>
+
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  ${esc(d.desc)}
+                </p>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // Section B: Recommended Restaurants with Photos, KWD/PHP Budget, Menu & Directions
+      const rGrid = document.getElementById('restaurants-grid');
+      let list = [...RESTAURANTS];
+
+      if (state.foodFilter === 'favorites') {
+        list = list.filter(r => state.favoriteRestaurants.includes(r.id));
+      } else if (state.foodFilter !== 'all') {
+        list = list.filter(r => r.type === state.foodFilter);
+      }
+
+      if (state.restaurantSearch) {
+        const query = state.restaurantSearch.toLowerCase();
+        list = list.filter(r =>
+          r.name.toLowerCase().includes(query) ||
+          r.area.toLowerCase().includes(query) ||
+          r.specialty.toLowerCase().includes(query) ||
+          r.tip.toLowerCase().includes(query)
+        );
+      }
+
+      if (state.userCoords) {
+        list.sort((a, b) =>
+          haversineKm(state.userCoords.lat, state.userCoords.lng, a.lat, a.lng) -
+          haversineKm(state.userCoords.lat, state.userCoords.lng, b.lat, b.lng)
+        );
+      }
+
+      rGrid.innerHTML = list.map(r => {
+        const { primary, backup } = getItemPhotos(r);
+        const priceObj = formatKwdRangePhp(r.minKwd, r.maxKwd);
+        const typeBadge = r.type === 'pinoy'
+          ? '<span class="px-2.5 py-0.5 rounded-full bg-sky-600/90 text-white text-[11px] font-bold shadow-sm">🇵🇭 Pinoy Food</span>'
+          : '<span class="px-2.5 py-0.5 rounded-full bg-emerald-600/90 text-white text-[11px] font-bold shadow-sm">🇰🇼 Kuwaiti Halal</span>';
+        const isFavorite = state.favoriteRestaurants.includes(r.id);
+        const commute = r.commute || getCommuteHint(r);
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between">
+            <div class="relative h-40 bg-slate-800 overflow-hidden">
+              ${renderCardArtBackdrop(r.artTheme)}
+              <img src="${esc(primary)}" data-backup="${esc(backup)}" alt="${esc(r.name)}"
+                loading="lazy" decoding="async" fetchpriority="low"
+                referrerpolicy="no-referrer"
+                onload="this.classList.remove('opacity-0')"
+                onerror="window.__onCardImgError(this)"
+                class="card-photo relative z-[1] w-full h-full object-cover opacity-0" />
+              <div class="absolute inset-0 z-[2] bg-gradient-to-t from-slate-950/75 via-transparent to-slate-900/15"></div>
+              <div class="absolute top-2.5 left-2.5 z-[3] flex items-center gap-1.5">
+                ${typeBadge}
+              </div>
+              <button type="button" data-favorite-rest="${r.id}" aria-label="${isFavorite ? 'Remove restaurant from favorites' : 'Save restaurant to favorites'}"
+                aria-pressed="${isFavorite}"
+                class="favorite-rest-btn absolute top-2.5 right-2.5 z-[4] w-8 h-8 rounded-full bg-white/95 ${isFavorite ? 'text-amber-500' : 'text-slate-500'} border border-white shadow flex items-center justify-center">
+                ${isFavorite ? '★' : '☆'}
+              </button>
+              <div class="absolute bottom-2 left-3 right-3 z-[3] flex items-end justify-between gap-2 text-white">
+                <div class="min-w-0">
+                  <h3 class="text-base font-extrabold leading-tight truncate">${esc(r.name)}</h3>
+                  <div class="text-[11px] font-semibold text-slate-200">📍 ${esc(r.area)}</div>
+                </div>
+                ${distanceBadgeHtml(r.lat, r.lng)}
+              </div>
+            </div>
+
+            <div class="p-4 flex-1 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 mb-2.5">
+                  <span class="font-mono-clock text-xs font-extrabold text-amber-700">${esc(priceObj.kwd)}</span>
+                  <span class="font-mono-clock text-xs font-extrabold text-emerald-700">≈ ${esc(priceObj.php)}</span>
+                </div>
+
+                <div class="text-xs font-bold text-emerald-700">${esc(r.specialty)}</div>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                  💡 ${esc(r.tip)}
+                </p>
+                <div class="commute-hint mt-2 px-2.5 py-2 rounded-xl bg-sky-50 border border-sky-100 text-[11px] text-sky-800">
+                  <span class="font-extrabold">🚌 Sasakyan:</span> ${esc(commute)}
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2">
+                <button data-menu-rest="${r.id}"
+                  class="btn-open-menu flex-1 py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs flex items-center justify-center gap-1 transition">
+                  <span>📋</span>
+                  <span>Tingnan ang menu</span>
+                </button>
+                <button data-dir-id="${r.id}" data-dir-lat="${r.lat}" data-dir-lng="${r.lng}" data-dir-name="${esc(r.name)}"
+                  class="btn-get-directions flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1 shadow-sm transition">
+                  <span>🧭</span>
+                  <span>Kunin ang ruta</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 10B. RESTAURANT MENU MODAL & KWD/PHP ORDER ESTIMATOR
+    // =========================================================================
+    function openMenuModal(restId) {
+      const rest = RESTAURANTS.find(r => r.id === restId);
+      if (!rest) return;
+      state.activeMenuRestId = restId;
+      state.menuCart = {};
+
+      document.getElementById('menu-modal-backdrop').innerHTML = renderCardArtBackdrop(rest.artTheme);
+      const { primary, backup } = getItemPhotos(rest);
+      const imgEl = document.getElementById('menu-modal-img');
+      imgEl.style.display = 'block';
+      imgEl.setAttribute('referrerpolicy', 'no-referrer');
+      imgEl.loading = 'eager';
+      imgEl.decoding = 'async';
+      imgEl.setAttribute('data-backup', backup);
+      imgEl.setAttribute('data-tried-backup', '0');
+      imgEl.onerror = () => window.__onCardImgError(imgEl);
+      imgEl.src = primary;
+
+      document.getElementById('menu-modal-area').textContent = `${rest.area} • ${rest.type === 'pinoy' ? '🇵🇭 Pinoy Food' : '🇰🇼 Kuwaiti Halal'}`;
+      document.getElementById('menu-modal-title').textContent = rest.name;
+      renderMenuItems(rest);
+      document.getElementById('menu-modal').classList.remove('hidden');
+      document.getElementById('btn-close-menu').focus();
+    }
+
+    function renderMenuItems(rest) {
+      const listEl = document.getElementById('menu-modal-items');
+      listEl.innerHTML = rest.menu.map((item, idx) => {
+        const qty = state.menuCart[idx] || 0;
+        return `
+          <div class="py-3 flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-bold text-slate-900">${esc(item.name)}</div>
+              <div class="text-xs text-slate-500 mt-0.5">${esc(item.desc)}</div>
+              <div class="flex items-center gap-2 mt-1 font-mono-clock text-xs">
+                <span class="font-extrabold text-amber-700">${formatKwd(item.kwd)}</span>
+                <span class="text-slate-300">•</span>
+                <span class="font-extrabold text-emerald-700">≈ ${formatPhp(item.kwd)}</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button data-cart-idx="${idx}" data-cart-delta="-1"
+                class="btn-cart-qty w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-base flex items-center justify-center transition">
+                −
+              </button>
+              <span class="font-mono-clock text-sm font-extrabold text-slate-900 w-6 text-center">${qty}</span>
+              <button data-cart-idx="${idx}" data-cart-delta="1"
+                class="btn-cart-qty w-8 h-8 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base flex items-center justify-center transition">
+                +
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      let totalKwd = 0;
+      rest.menu.forEach((item, idx) => {
+        totalKwd += (state.menuCart[idx] || 0) * item.kwd;
+      });
+      document.getElementById('menu-total-kwd').textContent = formatKwd(totalKwd);
+      document.getElementById('menu-total-php').textContent = `≈ ${formatPhp(totalKwd)}`;
+    }
+
+    function closeMenuModal() {
+      document.getElementById('menu-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 11. TAB 3: TAGALOG <-> KUWAITI ARABIC TRANSLATOR & AUDIO
+    // =========================================================================
+    function speakText(text, langCode = 'ar-KW') {
+      if (!('speechSynthesis' in window)) {
+        showToast('Audio playback is not supported in this browser.');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(text);
+        utt.lang = langCode;
+        utt.rate = 0.92;
+        const voices = window.speechSynthesis.getVoices();
+        const langPrefix = langCode.split('-')[0].toLowerCase();
+        const match = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(langPrefix));
+        if (match) utt.voice = match;
+        window.speechSynthesis.speak(utt);
+      } catch (e) {
+        showToast('Hindi ma-play ang audio sa browser na ito.');
+      }
+    }
+
+    function copyTextSafe(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Nakopya na! Puwede mo nang i-paste.');
+      } catch (e) {
+        showToast('Hindi makopya ang text.');
+      }
+    }
+
+    function displayPhraseResult(phrase) {
+      const mainEl = document.getElementById('res-main');
+      const phEl = document.getElementById('res-phonetic');
+      const noteEl = document.getElementById('res-note');
+      const badgeEl = document.getElementById('res-badge');
+      const subEl = document.getElementById('res-sub');
+
+      if (state.transDir === 'tl-ar') {
+        badgeEl.textContent = 'Kuwaiti Dialect (Khaleeji)';
+        subEl.textContent = `Tagalog: "${phrase.tl}"`;
+        mainEl.setAttribute('dir', 'rtl');
+        mainEl.textContent = phrase.ar;
+        phEl.textContent = phrase.ph;
+        noteEl.textContent = `💡 ${phrase.note}`;
+        state.lastSpeechText = phrase.ar.split('/')[0].trim();
+        state.lastSpeechLang = 'ar-KW';
+        state.lastCopyText = `${phrase.ar} (${phrase.ph}) — ${phrase.tl}`;
+      } else {
+        badgeEl.textContent = 'Tagalog Translation';
+        subEl.textContent = `Kuwaiti: "${phrase.ph}"`;
+        mainEl.setAttribute('dir', 'ltr');
+        mainEl.textContent = phrase.tl;
+        phEl.textContent = `${phrase.ar} • (${phrase.ph})`;
+        noteEl.textContent = `💡 ${phrase.note}`;
+        state.lastSpeechText = phrase.tl;
+        state.lastSpeechLang = 'fil-PH';
+        state.lastCopyText = `${phrase.tl} (${phrase.ar} / ${phrase.ph})`;
+      }
+    }
+
+    async function runTranslation() {
+      const raw = (document.getElementById('trans-input').value || '').trim();
+      if (!raw) {
+        showToast('Mag-type muna ng salita o pumili sa phrasebook sa ibaba.');
+        return;
+      }
+
+      const q = raw.toLowerCase();
+      // 1. Check local Kuwaiti Khaleeji dialect dictionary first (exact or keyword match)
+      const localMatch = PHRASES.find(p =>
+        p.tl.toLowerCase().includes(q) ||
+        q.includes(p.tl.toLowerCase()) ||
+        p.ph.toLowerCase().includes(q) ||
+        p.ar.includes(raw) ||
+        p.keys.split(' ').some(k => k.length >= 3 && q.includes(k))
+      );
+
+      if (localMatch) {
+        displayPhraseResult(localMatch);
+        return;
+      }
+
+      // 2. Fallback to free MyMemory live translation API for any custom sentence
+      const mainEl = document.getElementById('res-main');
+      const phEl = document.getElementById('res-phonetic');
+      const noteEl = document.getElementById('res-note');
+      const badgeEl = document.getElementById('res-badge');
+      const subEl = document.getElementById('res-sub');
+
+      mainEl.textContent = 'Isinasalin...';
+      phEl.textContent = '';
+
+      try {
+        const pair = state.transDir === 'tl-ar' ? 'tl|ar' : 'ar|tl';
+        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(raw)}&langpair=${pair}`);
+        const data = await res.json();
+        const translated = data && data.responseData && data.responseData.translatedText
+          ? data.responseData.translatedText
+          : '';
+
+        if (!translated) throw new Error('Empty translation');
+
+        if (state.transDir === 'tl-ar') {
+          badgeEl.textContent = 'Live Arabic Translation';
+          subEl.textContent = `Input: "${raw}"`;
+          mainEl.setAttribute('dir', 'rtl');
+          mainEl.textContent = translated;
+          phEl.textContent = 'Pindutin ang 🔊 Listen para marinig ang bigkas';
+          noteEl.textContent = '💡 Naiintindihan ito ng lahat sa Kuwait (Modern Standard Arabic).';
+          state.lastSpeechText = translated;
+          state.lastSpeechLang = 'ar-KW';
+        } else {
+          badgeEl.textContent = 'Live Tagalog Translation';
+          subEl.textContent = `Input: "${raw}"`;
+          mainEl.setAttribute('dir', 'ltr');
+          mainEl.textContent = translated;
+          phEl.textContent = 'Isinalin mula sa Arabic patungong Tagalog';
+          noteEl.textContent = '💡 Puwede ring i-tap ang mga parirala sa Phrasebook sa ibaba para sa Kuwaiti dialect.';
+          state.lastSpeechText = translated;
+          state.lastSpeechLang = 'fil-PH';
+        }
+        state.lastCopyText = translated;
+      } catch (e) {
+        badgeEl.textContent = 'Offline Phrasebook Mode';
+        mainEl.setAttribute('dir', 'ltr');
+        mainEl.textContent = 'Hindi maabot ang online translator.';
+        phEl.textContent = 'Gamitin ang One-Tap Phrasebook sa ibaba (gumagana kahit offline).';
+        noteEl.textContent = '💡 Pindutin ang anumang parirala sa ibaba para sa tamang bigkas sa Kuwaiti Arabic.';
+      }
+    }
+
+    function renderPhrasebook() {
+      const container = document.getElementById('phrasebook-list');
+      if (!container) return;
+
+      const list = state.phraseCat === 'all'
+        ? PHRASES
+        : PHRASES.filter(p => p.cat === state.phraseCat);
+
+      container.innerHTML = list.map((p, i) => {
+        const origIdx = PHRASES.indexOf(p);
+        return `
+          <div data-phrase-idx="${origIdx}" class="phrase-row py-3 px-2 hover:bg-slate-50 rounded-xl flex items-center justify-between gap-3 cursor-pointer transition">
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-bold text-slate-900">${esc(p.tl)}</div>
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
+                <span class="text-xs sm:text-sm font-bold text-emerald-700">${esc(p.ph)}</span>
+                <span dir="rtl" class="text-sm font-bold text-slate-500">${esc(p.ar)}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${esc(p.note)}</div>
+            </div>
+            <button data-speak-phrase="${origIdx}"
+              class="btn-speak-phrase w-10 h-10 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center justify-center text-base shrink-0 transition active:scale-95"
+              title="Listen in Kuwaiti Arabic">
+              🔊
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateTranslatorDirUI() {
+      const fromEl = document.getElementById('lang-from');
+      const toEl = document.getElementById('lang-to');
+      const labelEl = document.getElementById('input-label');
+      const inp = document.getElementById('trans-input');
+
+      if (state.transDir === 'tl-ar') {
+        fromEl.textContent = '🇵🇭 Tagalog';
+        toEl.textContent = '🇰🇼 Kuwaiti Arabic';
+        labelEl.textContent = 'Tagalog → Kuwaiti Arabic';
+        inp.placeholder = 'Halimbawa: Magkano ito? / Kamusta ka? / Saan ang banyo? / Gutom na ako...';
+      } else {
+        fromEl.textContent = '🇰🇼 Kuwaiti Arabic';
+        toEl.textContent = '🇵🇭 Tagalog';
+        labelEl.textContent = 'Kuwaiti Arabic → Tagalog';
+        inp.placeholder = 'Halimbawa: Shlonich / Bicham hadha / Wain al-hammam / شلونك ...';
+      }
+      displayPhraseResult(PHRASES[0]);
+    }
+
+    // =========================================================================
+    // 12. TAB SWITCHING & GLOBAL EVENT BINDING
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      ['places', 'food', 'translator'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        btn.tabIndex = active ? 0 : -1;
+        btn.className = active
+          ? 'tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-700 shadow-sm transition flex items-center justify-center gap-1.5'
+          : 'tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5';
+      });
+      document.querySelectorAll('.mobile-tab').forEach(btn => {
+        const active = btn.dataset.mobileTab === tabName;
+        btn.classList.toggle('text-emerald-700', active);
+        btn.classList.toggle('text-slate-500', !active);
+      });
+
+      if (tabName === 'places') {
+        setTimeout(() => postToMap({ type: 'resize' }), 80);
+      }
+    }
+
+    function bindEvents() {
+      // Main 3-Tab Navigation
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.querySelectorAll('.mobile-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchTab(btn.dataset.mobileTab);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      document.getElementById('place-search').addEventListener('input', e => {
+        state.placeSearch = e.target.value.trim();
+        renderPlaces();
+      });
+      document.getElementById('restaurant-search').addEventListener('input', e => {
+        state.restaurantSearch = e.target.value.trim();
+        renderFood();
+      });
+
+      // Emergency Modal
+      document.getElementById('btn-open-emergency').addEventListener('click', () => {
+        const modal = document.getElementById('emergency-modal');
+        modal.classList.remove('hidden');
+        document.getElementById('btn-close-emergency').focus();
+      });
+      document.getElementById('btn-close-emergency').addEventListener('click', () => {
+        document.getElementById('emergency-modal').classList.add('hidden');
+      });
+      document.getElementById('emergency-modal').addEventListener('click', e => {
+        if (e.target.id === 'emergency-modal') {
+          document.getElementById('emergency-modal').classList.add('hidden');
+        }
+      });
+
+      // Starting Point Dropdown & GPS Detect Button
+      document.getElementById('start-point-select').addEventListener('change', e => {
+        const val = e.target.value;
+        if (val === 'gps') {
+          detectLocation(false);
+        } else {
+          setStartingPreset(val, false);
+        }
+      });
+      document.getElementById('btn-gps').addEventListener('click', () => detectLocation(false));
+
+      // OpenFreeMap Style Switcher
+      document.querySelectorAll('.map-style-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const styleKey = btn.dataset.style;
+          if (!MAP_STYLES[styleKey]) return;
+          state.mapStyle = styleKey;
+          document.querySelectorAll('.map-style-btn').forEach(b => {
+            const isSel = b.dataset.style === styleKey;
+            b.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+            b.className = isSel
+              ? 'map-style-btn px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white transition'
+              : 'map-style-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+          });
+          postToMap({ type: 'setStyle', url: MAP_STYLES[styleKey] });
+        });
+      });
+
+      // Route Mode Toggle (Drive / Walk) & Clear Route
+      document.querySelectorAll('.dir-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!state.activeRoute) return;
+          startDirections(
+            state.activeRoute.id,
+            state.activeRoute.lat,
+            state.activeRoute.lng,
+            state.activeRoute.name,
+            btn.dataset.mode,
+            true
+          );
+        });
+      });
+      document.getElementById('btn-clear-route').addEventListener('click', clearActiveRoute);
+
+      // Place Filter Pills
+      document.querySelectorAll('.place-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.placeFilter = btn.dataset.filter;
+          document.querySelectorAll('.place-filter-btn').forEach(b => {
+            const isSel = b.dataset.filter === state.placeFilter;
+            b.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+            b.className = isSel
+              ? 'place-filter-btn px-3.5 py-2 rounded-full bg-emerald-600 text-white font-semibold text-xs sm:text-sm shrink-0 transition'
+              : 'place-filter-btn px-3.5 py-2 rounded-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs sm:text-sm shrink-0 transition';
+          });
+          renderPlaces();
+        });
+      });
+
+      // Food Filter Pills
+      document.querySelectorAll('.food-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.foodFilter = btn.dataset.foodFilter;
+          document.querySelectorAll('.food-filter-btn').forEach(b => {
+            const isSel = b.dataset.foodFilter === state.foodFilter;
+            b.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+            b.className = isSel
+              ? 'food-filter-btn px-3.5 py-2 rounded-full bg-amber-600 text-white font-semibold text-xs sm:text-sm transition'
+              : 'food-filter-btn px-3.5 py-2 rounded-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs sm:text-sm transition';
+          });
+          renderFood();
+        });
+      });
+
+      // Quick KWD -> PHP Converter
+      document.getElementById('calc-kwd').addEventListener('input', updateQuickConverter);
+
+      // Delegated Clicks on Places & Foods Grids (Show Pin, Directions, Dish Audio, View Menu)
+      document.body.addEventListener('click', e => {
+        const placeFavorite = e.target.closest('.favorite-place-btn');
+        if (placeFavorite) {
+          toggleFavorite('places', placeFavorite.dataset.favoritePlace);
+          return;
+        }
+        const restFavorite = e.target.closest('.favorite-rest-btn');
+        if (restFavorite) {
+          toggleFavorite('restaurants', restFavorite.dataset.favoriteRest);
+          return;
+        }
+
+        const focusBtn = e.target.closest('.btn-focus-map');
+        if (focusBtn) {
+          const id = focusBtn.dataset.focusId;
+          const lat = Number(focusBtn.dataset.lat);
+          const lng = Number(focusBtn.dataset.lng);
+          highlightPlaceCard(id);
+          postToMap({ type: 'focusMarker', id, lat, lng });
+          document.getElementById('map-wrapper').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+
+        const dirBtn = e.target.closest('.btn-get-directions');
+        if (dirBtn) {
+          startDirections(
+            dirBtn.dataset.dirId,
+            Number(dirBtn.dataset.dirLat),
+            Number(dirBtn.dataset.dirLng),
+            dirBtn.dataset.dirName,
+            'driving'
+          );
+          return;
+        }
+
+        const dishAudioBtn = e.target.closest('.btn-speak-dish');
+        if (dishAudioBtn) {
+          speakText(dishAudioBtn.dataset.speakDish, 'ar-KW');
+          return;
+        }
+
+        const menuBtn = e.target.closest('.btn-open-menu');
+        if (menuBtn) {
+          openMenuModal(menuBtn.dataset.menuRest);
+          return;
+        }
+      });
+
+      // Restaurant Menu Modal Controls
+      document.getElementById('btn-close-menu').addEventListener('click', closeMenuModal);
+      document.getElementById('menu-modal').addEventListener('click', e => {
+        if (e.target.id === 'menu-modal') closeMenuModal();
+      });
+
+      document.getElementById('menu-modal-items').addEventListener('click', e => {
+        const qtyBtn = e.target.closest('.btn-cart-qty');
+        if (!qtyBtn) return;
+        const idx = Number(qtyBtn.dataset.cartIdx);
+        const delta = Number(qtyBtn.dataset.cartDelta);
+        const rest = RESTAURANTS.find(r => r.id === state.activeMenuRestId);
+        if (!rest) return;
+        state.menuCart[idx] = Math.max(0, (state.menuCart[idx] || 0) + delta);
+        renderMenuItems(rest);
+      });
+
+      document.getElementById('btn-reset-menu-calc').addEventListener('click', () => {
+        const rest = RESTAURANTS.find(r => r.id === state.activeMenuRestId);
+        if (!rest) return;
+        state.menuCart = {};
+        renderMenuItems(rest);
+      });
+
+      document.getElementById('btn-menu-directions').addEventListener('click', () => {
+        const rest = RESTAURANTS.find(r => r.id === state.activeMenuRestId);
+        if (!rest) return;
+        closeMenuModal();
+        startDirections(rest.id, rest.lat, rest.lng, rest.name, 'driving');
+      });
+
+      // Translator Controls
+      document.getElementById('btn-swap-lang').addEventListener('click', () => {
+        state.transDir = state.transDir === 'tl-ar' ? 'ar-tl' : 'tl-ar';
+        updateTranslatorDirUI();
+      });
+      document.getElementById('btn-translate').addEventListener('click', runTranslation);
+      document.getElementById('trans-input').addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          runTranslation();
+        }
+      });
+      document.getElementById('btn-clear-input').addEventListener('click', () => {
+        document.getElementById('trans-input').value = '';
+        document.getElementById('trans-input').focus();
+      });
+      document.getElementById('btn-listen').addEventListener('click', () => {
+        speakText(state.lastSpeechText, state.lastSpeechLang);
+      });
+      document.getElementById('btn-copy').addEventListener('click', () => {
+        copyTextSafe(state.lastCopyText);
+      });
+
+      // Phrasebook Filter Pills & Row Clicks
+      document.querySelectorAll('.phrase-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.phraseCat = btn.dataset.pcat;
+          document.querySelectorAll('.phrase-cat-btn').forEach(b => {
+            const isSel = b.dataset.pcat === state.phraseCat;
+            b.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+            b.className = isSel
+              ? 'phrase-cat-btn px-3.5 py-1.5 rounded-full bg-emerald-600 text-white font-semibold text-xs shrink-0 transition'
+              : 'phrase-cat-btn px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs shrink-0 transition';
+          });
+          renderPhrasebook();
+        });
+      });
+
+      document.getElementById('phrasebook-list').addEventListener('click', e => {
+        const speakBtn = e.target.closest('.btn-speak-phrase');
+        if (speakBtn) {
+          e.stopPropagation();
+          const p = PHRASES[Number(speakBtn.dataset.speakPhrase)];
+          if (p) speakText(p.ar.split('/')[0].trim(), 'ar-KW');
+          return;
+        }
+        const row = e.target.closest('.phrase-row');
+        if (row) {
+          const p = PHRASES[Number(row.dataset.phraseIdx)];
+          if (p) {
+            document.getElementById('trans-input').value = state.transDir === 'tl-ar' ? p.tl : p.ph;
+            displayPhraseResult(p);
+            document.getElementById('tab-translator').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+      });
+
+      window.addEventListener('online', updateNetworkStatus);
+      window.addEventListener('offline', updateNetworkStatus);
+
+      document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape') return;
+        if (!document.getElementById('menu-modal').classList.contains('hidden')) closeMenuModal();
+        if (!document.getElementById('emergency-modal').classList.contains('hidden')) {
+          document.getElementById('emergency-modal').classList.add('hidden');
+        }
+      });
+    }
+
+    // =========================================================================
+    // 13. BOOT SEQUENCE
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateClocks();
+      setInterval(updateClocks, 1000);
+      updateNetworkStatus();
+      if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+        navigator.serviceWorker.register('./sw.js').catch(() => {
+          showToast('Offline caching ay hindi available sa browser na ito.');
+        });
+      }
+      updateRateDisplays();
+      initMap();
+      renderPlaces();
+      renderFood();
+      renderPhrasebook();
+      updateTranslatorDirUI();
+      bindEvents();
+      fetchLiveExchangeRate();
+      detectLocation(true);
+    });
+  })();
+  </script>
+</body>
+</html>
